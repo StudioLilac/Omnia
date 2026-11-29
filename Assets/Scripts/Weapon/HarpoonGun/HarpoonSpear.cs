@@ -28,6 +28,8 @@ public class HarpoonSpear : MonoBehaviour {
     private bool collectable;
     private IEnumerator cooldown;
     private HarpoonGun gun;
+    private float shotDamageBonus;
+    private bool shotIsFullyCharged;
     private Player player;
     private bool playerAbsorb;
     private IEnumerator absorbCooldown;
@@ -38,6 +40,7 @@ public class HarpoonSpear : MonoBehaviour {
 
     public bool IsCollectable => collectable;
     public bool IsLanded => dropped;
+    public bool IsReturning => playerAbsorb;
 
     public static bool CanPullToGround;
 
@@ -75,10 +78,11 @@ public class HarpoonSpear : MonoBehaviour {
         cooldown = null;
     }
 
-    // Fires the spear in the rotation of the gun with its velocity
-    public void Fire(HarpoonGun gun) {
+    public void Fire(HarpoonGun gun, float launchSpeed, float damageBonus, bool isFullyCharged) {
         AudioManager.Instance.PlaySFX(AudioTracks.HarpoonLaunch);
         this.gun = gun;
+        shotDamageBonus = damageBonus;
+        shotIsFullyCharged = isFullyCharged;
         TaggedEnemies.Clear();
 
         gameObject.SetActive(true);
@@ -87,7 +91,7 @@ public class HarpoonSpear : MonoBehaviour {
         transform.position = gun.transform.position;
         transform.rotation = gun.transform.rotation;
 
-        Rigidbody2D.linearVelocity = gun.transform.right * gun.harpoonVelocity;
+        Rigidbody2D.linearVelocity = gun.transform.right * launchSpeed;
     }
 
     public void PullEnemy() {
@@ -104,8 +108,14 @@ public class HarpoonSpear : MonoBehaviour {
     }
 
     public void ReturnToPlayer() {
+        if (playerAbsorb) return;
+
         collectable = true;
         playerAbsorb = true;
+        PullTo = null;
+        Rigidbody2D.linearVelocity = Vector2.zero;
+        Rigidbody2D.gravityScale = 0;
+        Destroy(GetComponent<HingeJoint2D>());
     }
 
     public void Update() {
@@ -136,6 +146,8 @@ public class HarpoonSpear : MonoBehaviour {
             return;
         }
 
+        if (playerAbsorb) return;
+
         if (other.GetComponent<Enemy>() != null && !dropped) {
             AudioManager.Instance.PlaySFX(AudioTracks.HarpoonHit);
             HandleEnemyCollision(other.GetComponent<Enemy>());
@@ -165,6 +177,7 @@ public class HarpoonSpear : MonoBehaviour {
     }
 
     private void HandlePlayerCollision() {
+        bool wasReturning = playerAbsorb;
         KillSkeweredEnemies();
         Unfreeze();
         playerAbsorb = false;
@@ -173,32 +186,29 @@ public class HarpoonSpear : MonoBehaviour {
         TaggedEnemies.Clear();
 
         // Tell gun to mark this spear as available
-        gun.SpearCollected(this);
+        gun.SpearCollected(this, wasReturning);
     }
 
     private void HandleEnemyCollision(Enemy enemy) {
-        StartCooldown();
-        StartHarpoonTimer();
-
         TaggedEnemies.Add(enemy);
 
         switch(enemy.WeightType) {
             case EnemyWeightType.Light:
                 SkewerLightEnemy(enemy);
                 return;
-            case EnemyWeightType.Heavy:
-                StunHeavyEnemy(enemy);
+            case EnemyWeightType.Heavy when shotIsFullyCharged:
+                enemy.Stun(gun.stunDuration);
                 break;
         }
 
-        DoDamage(enemy);
+        DoDamage(enemy, shotDamageBonus);
         OnHitEnemy?.Invoke(transform);
     }
 
-    private void DoDamage(Enemy enemy) {
+    private void DoDamage(Enemy enemy, float damageBonus = 0f) {
         bool isCrit = Random.Range(0f, 1f) < player.critChance;
 
-        float damageAmount = gun.damage * player.damageMultiplier * (isCrit ? player.critMultiplier : 1);
+        float damageAmount = (gun.damage + damageBonus) * player.damageMultiplier * (isCrit ? player.critMultiplier : 1);
         enemy.Hurt(damageAmount, crit: isCrit);
 
         player?.OnHit(damageAmount, enemy);
@@ -222,10 +232,6 @@ public class HarpoonSpear : MonoBehaviour {
         }
         StartCooldown();
         StartHarpoonTimer();
-    }
-
-    private void StunHeavyEnemy(Enemy enemy) {
-        enemy.Stun(gun.stunDuration);
     }
 
     private void SkewerLightEnemy(Enemy enemy) {
@@ -292,8 +298,7 @@ public class HarpoonSpear : MonoBehaviour {
         dropped = true;
     }
 
-    // Begin pickup cooldown at the first spear contact, after that free to collect anytime.
-    // Enemy hits no longer latch the spear, so TaggedEnemies must not block pickup.
+    // Begin pickup cooldown when the spear embeds in a surface.
     private void StartCooldown() {
         if (collectable) return;
 
