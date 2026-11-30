@@ -25,7 +25,7 @@ namespace UI {
         [SerializeField] private float damageChunkFallDuration = 0.5f;
         [SerializeField] private float damageChunkFallDistance = 40f;
 
-        private readonly List<GameObject> damageChunks = new List<GameObject>();
+        private readonly List<GameObject> damageChunks = new();
         // The chunk still in its hold phase, which later hits extend instead of spawning a new one
         private RectTransform heldChunk;
         private float heldChunkTimer;
