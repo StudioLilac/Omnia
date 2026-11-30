@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   volume: {fileID: 645277781312055666}
-  hpThreshold: 2
+  hpThreshold: 33
   fadeSpeed: 2
   hurtColor: {r: 0.7490196, g: 0.12941177, b: 0.2627451, a: 0}
   hurtIntensity: 0.5

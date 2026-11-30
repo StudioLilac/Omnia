@@ -624,7 +624,7 @@ MonoBehaviour:
   - {fileID: 3119127342257128012}
   - {fileID: 2089878435842221790}
   - {fileID: 3552720443867880701}
-  maximumHealth: 6
+  maximumHealth: 100
   maximumFlow: 100
   moveSpeed: 7
   jumpSpeed: 7

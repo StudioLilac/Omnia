@@ -29,7 +29,6 @@ namespace Players {
         public LayerMask GroundedMask => ground | semisolid | destructable;
         [SerializeField] internal BoxCollider2D[] checks;
 
-        // Health is an integer. 1=HP = half a heart, meaning a full heart is 2HP.
         [SerializeField] internal int maximumHealth;
         [SerializeField] internal float maximumFlow;
 
