@@ -11,29 +11,50 @@ public class HarpoonGun : WeaponClass
     [SerializeField] public float spearReturnSpeed;
     [SerializeField] public float pullPower;
     [SerializeField] public float stunDuration;
-    [SerializeField] private float chargeDuration;
+
+    [Header("Charge")]
+    [SerializeField] private float minimumChargeDuration;
+    [SerializeField] private float chargeDuration = 1f;
+    [SerializeField] private float minLaunchSpeed = 5f;
+    [SerializeField] private float maxLaunchSpeed = 40f;
+    [SerializeField] private AnimationCurve damageBonusByCharge;
+
+    [Header("Full Charge Feedback")]
+    [SerializeFieldq] private float fullChargeShakeFrequency;
+    [SerializeField] private float fullChargeShakeAngle;
     [SerializeField] private float indicatorFadeDuration;
     [SerializeField] private float indicatorHeightAboveCenter;
-    [SerializeField] private AnimationCurve launchSpeedByCharge;
-    [SerializeField] private AnimationCurve damageBonusByCharge;
-    [SerializeField] private Vector2 steamEmissionRange;
-    [SerializeField] private Vector2 steamSizeRange;
+
+    [Header("Trajectory")]
+    [SerializeField, Min(1)] private int maxTrajectorySteps;
+    [SerializeField] private float noGravityAngleFromDown;
+    [SerializeField] private float fullGravityAngleFromDown;
 
     [Header("HarpoonGun References")]
     public GameObject harpoonSpearPrefab;
+    [SerializeField] internal GameObject muzzleFlash;
+    [SerializeField] internal GameObject barrelPosition;
+    [SerializeField] private Transform gunGraphics;
+    [SerializeField] private LineRenderer trajectoryLine;
+    [SerializeField] private TextMeshPro fullChargeIndicator;
 
     private enum ChargeState { Idle, Retracted, Charging, Released }
 
     private HarpoonSpear harpoonSpear;
     private ChargeState chargeState;
-    private float chargeSeconds;
+    private double chargeStartedAt;
+    private float releasedChargeProgress;
+    private bool showedFullCharge;
+    private double shakeStartedAt;
+    private Quaternion gunRestRotation;
+    private Vector3[] trajectoryPoints;
 
-    [SerializeField] internal GameObject muzzleFlash;
-    [SerializeField] internal GameObject barrelPosition;
-    [SerializeField] private ParticleSystem chargeSteam;
-    [SerializeField] private TextMeshPro fullChargeIndicator;
+    private float ChargeSeconds => (float)(Time.timeAsDouble - chargeStartedAt);
 
-    private float ChargeProgress => Mathf.Clamp01(chargeSeconds / chargeDuration);
+    private void Awake()
+    {
+        gunRestRotation = gunGraphics.localRotation;
+    }
 
     override public void Start()
     {
@@ -46,10 +67,17 @@ public class HarpoonGun : WeaponClass
     internal override void UpdateAttackInput(bool pressed, bool held, bool isRolling)
     {
         if (chargeState == ChargeState.Retracted) {
-            chargeState = held ? ChargeState.Charging : ChargeState.Idle;
-        } else if (chargeState == ChargeState.Charging) {
-            AdvanceCharge();
-            if (!held) chargeState = ChargeState.Released;
+            if (held) BeginCharging();
+            else chargeState = ChargeState.Idle;
+        } else if (chargeState == ChargeState.Charging && !held) {
+            float chargeSeconds = ChargeSeconds;
+            if (chargeSeconds >= minimumChargeDuration || Mathf.Approximately(chargeSeconds, minimumChargeDuration)) {
+                releasedChargeProgress = GetChargeProgress(chargeSeconds);
+                chargeState = ChargeState.Released;
+                HideChargePreview();
+            } else {
+                StopCharging();
+            }
         }
 
         if (isRolling) return;
@@ -57,8 +85,8 @@ public class HarpoonGun : WeaponClass
         if (pressed && chargeState == ChargeState.Idle) {
             if (harpoonSpear.gameObject.activeSelf) {
                 Attack();
-            } else if (CurrentAmmo > 0) {
-                chargeState = held ? ChargeState.Charging : ChargeState.Released;
+            } else if (held && CurrentAmmo > 0) {
+                BeginCharging();
             }
         }
 
@@ -68,16 +96,17 @@ public class HarpoonGun : WeaponClass
         }
     }
 
-    private void AdvanceCharge()
+    private void BeginCharging()
     {
-        if (chargeSeconds >= chargeDuration) return;
+        chargeStartedAt = Time.timeAsDouble;
+        chargeState = ChargeState.Charging;
+    }
 
-        chargeSeconds += Time.fixedDeltaTime;
-        if (chargeSeconds < chargeDuration && !Mathf.Approximately(chargeSeconds, chargeDuration)) return;
-
-        chargeSeconds = chargeDuration;
-        fullChargeIndicator.alpha = 1f;
-        fullChargeIndicator.gameObject.SetActive(true);
+    private float GetChargeProgress(float chargeSeconds)
+    {
+        float duration = Mathf.Max(chargeDuration, minimumChargeDuration);
+        return chargeSeconds >= duration || Mathf.Approximately(chargeSeconds, duration)
+            ? 1f : Mathf.Clamp01(chargeSeconds / duration);
     }
 
     internal override void CancelAttackInput()
@@ -91,8 +120,14 @@ public class HarpoonGun : WeaponClass
     private void StopCharging()
     {
         chargeState = ChargeState.Idle;
-        chargeSeconds = 0;
-        StopChargeSteam();
+        showedFullCharge = false;
+        HideChargePreview();
+    }
+
+    private void HideChargePreview()
+    {
+        if (trajectoryLine != null) trajectoryLine.enabled = false;
+        if (gunGraphics != null) gunGraphics.localRotation = gunRestRotation;
     }
 
     protected override void HandleAttack()
@@ -105,17 +140,19 @@ public class HarpoonGun : WeaponClass
             return;
         }
 
-        if (CurrentAmmo <= 0) return;
+        if (CurrentAmmo <= 0 || chargeState != ChargeState.Released) return;
 
-        float chargeProgress = ChargeProgress;
+        float chargeProgress = releasedChargeProgress;
         bool isFullyCharged = chargeProgress >= 1f;
 
-        float launchSpeed = launchSpeedByCharge.Evaluate(chargeProgress);
         float damageBonus = damageBonusByCharge.Evaluate(chargeProgress);
         HandleWeaponRotation();
-        harpoonSpear.Fire(this, launchSpeed, damageBonus, isFullyCharged);
+        Transform barrel = barrelPosition.transform;
+        Vector2 direction = barrel.right;
+        harpoonSpear.Fire(this, direction * GetLaunchSpeed(chargeProgress), GetFlightGravityScale(direction),
+            damageBonus, isFullyCharged);
         CurrentAmmo--;
-        Instantiate(muzzleFlash, barrelPosition.transform.position, transform.rotation);
+        Instantiate(muzzleFlash, barrel.position, barrel.rotation);
     }
 
     public override bool UseSkill()
@@ -153,40 +190,122 @@ public class HarpoonGun : WeaponClass
 
     private void LateUpdate()
     {
-        if (chargeState == ChargeState.Charging && !playerComponent.IsRolling()) {
-            UpdateChargeSteam(ChargeProgress);
-        } else {
-            StopChargeSteam();
+        if (chargeState == ChargeState.Charging) {
+            float chargeProgress = GetChargeProgress(ChargeSeconds);
+            if (chargeProgress >= 1f) UpdateFullChargeFeedback();
+            if (playerComponent.IsRolling()) trajectoryLine.enabled = false;
+            else UpdateTrajectoryLine(chargeProgress);
         }
 
         if (!fullChargeIndicator.gameObject.activeSelf) return;
-
         Vector3 position = playerComponent.Center + Vector3.up * indicatorHeightAboveCenter;
         fullChargeIndicator.transform.SetPositionAndRotation(position, Quaternion.identity);
         fullChargeIndicator.alpha = Mathf.MoveTowards(fullChargeIndicator.alpha, 0f, Time.deltaTime / indicatorFadeDuration);
         if (fullChargeIndicator.alpha <= 0f) fullChargeIndicator.gameObject.SetActive(false);
     }
 
-    private void UpdateChargeSteam(float chargeProgress)
-    {
-        Transform emitter = chargeSteam.transform;
-        Vector3 offset = emitter.localPosition;
-        offset.y = transform.right.x < 0f ? -Mathf.Abs(offset.y) : Mathf.Abs(offset.y);
-        emitter.localPosition = offset;
-        emitter.rotation = Quaternion.identity;
+    private float GetLaunchSpeed(float chargeProgress) => Mathf.Lerp(minLaunchSpeed, maxLaunchSpeed, chargeProgress);
 
-        var emission = chargeSteam.emission;
-        emission.rateOverTime = Mathf.Lerp(steamEmissionRange.x, steamEmissionRange.y, chargeProgress);
-        float size = Mathf.Lerp(steamSizeRange.x, steamSizeRange.y, chargeProgress);
-        var main = chargeSteam.main;
-        main.startSize = new ParticleSystem.MinMaxCurve(size * 0.65f, size);
-        if (!chargeSteam.isPlaying) chargeSteam.Play(false);
+    private float GetFlightGravityScale(Vector2 direction)
+    {
+        float angleFromDown = Vector2.Angle(direction, Vector2.down);
+        if (angleFromDown <= noGravityAngleFromDown || Mathf.Approximately(angleFromDown, noGravityAngleFromDown)) return 0f;
+        if (angleFromDown >= fullGravityAngleFromDown) return harpoonSpearGravityScale;
+        float blend = Mathf.InverseLerp(noGravityAngleFromDown, fullGravityAngleFromDown, angleFromDown);
+        return Mathf.SmoothStep(0f, harpoonSpearGravityScale, blend);
     }
 
-    private void StopChargeSteam()
+    private void UpdateTrajectoryLine(float chargeProgress)
     {
-        if (chargeSteam != null && chargeSteam.isPlaying)
-            chargeSteam.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+        int steps = Mathf.Max(1, maxTrajectorySteps);
+        if (trajectoryPoints == null || trajectoryPoints.Length != steps + 1)
+            trajectoryPoints = new Vector3[steps + 1];
+
+        float step = Time.fixedDeltaTime;
+        Transform barrel = barrelPosition.transform;
+        Vector3 barrelTip = barrel.position;
+        Vector3 forward = barrel.right;
+        float gravityScale = GetFlightGravityScale(forward);
+        Vector3 origin = transform.position;
+        if (gravityScale == 0f) {
+            RaycastHit2D straightHit = harpoonSpear.CastTerrain(origin, forward, Mathf.Infinity);
+            float distance = straightHit ? straightHit.distance : steps * step * maxLaunchSpeed;
+            float muzzleDistance = Vector3.Dot(barrelTip - origin, forward);
+            trajectoryPoints[0] = barrelTip;
+            trajectoryPoints[1] = origin + forward * distance;
+            ShowTrajectory(distance > muzzleDistance ? 2 : 0);
+            return;
+        }
+
+        Vector2 velocity = (Vector2)forward * GetLaunchSpeed(chargeProgress);
+        Vector2 position = origin;
+        trajectoryPoints[0] = origin;
+        int pointCount = 1;
+        float stepFraction = 1f;
+        RaycastHit2D hit = default;
+
+        // Bound the work when the trajectory leaves the level without hitting anything.
+        for (int i = 0; i < steps; i++) {
+            hit = harpoonSpear.TraceFlightStep(ref position, ref velocity, gravityScale, step, out stepFraction);
+            trajectoryPoints[pointCount++] = new Vector3(position.x, position.y, origin.z);
+            if (hit) break;
+        }
+
+        Vector2 contact = hit ? hit.point : position;
+        Vector3 endpoint = new Vector3(contact.x, contact.y, origin.z);
+        ShowTrajectory(FitTrajectoryToBarrel(pointCount, barrelTip, forward, endpoint, stepFraction));
+    }
+
+    private void ShowTrajectory(int pointCount)
+    {
+        trajectoryLine.positionCount = pointCount;
+        trajectoryLine.enabled = pointCount > 1;
+        if (trajectoryLine.enabled) trajectoryLine.SetPositions(trajectoryPoints);
+    }
+
+    private int FitTrajectoryToBarrel(int pointCount, Vector3 barrelTip, Vector3 forward, Vector3 contact, float finalStepFraction)
+    {
+        int last = pointCount - 1;
+        int firstVisible = 1;
+        while (firstVisible < last && Vector3.Dot(trajectoryPoints[firstVisible] - barrelTip, forward) <= 0f) {
+            firstVisible++;
+        }
+        // An impact inside the gun leaves no visible arc beyond the barrel.
+        if (firstVisible == last && Vector3.Dot(contact - barrelTip, forward) <= 0f) return 0;
+
+        Vector3 before = trajectoryPoints[firstVisible - 1];
+        Vector3 after = trajectoryPoints[firstVisible];
+        float forwardSpan = Vector3.Dot(after - before, forward);
+        float fraction = forwardSpan > 0f ? Mathf.Clamp01(Vector3.Dot(barrelTip - before, forward) / forwardSpan) : 0f;
+        float startStep = firstVisible - 1 + fraction;
+        float endStep = last - 1 + finalStepFraction;
+        Vector3 startOffset = barrelTip - Vector3.Lerp(before, after, fraction);
+        Vector3 endOffset = contact - trajectoryPoints[last];
+
+        // Distribute the endpoint offsets over flight time, so there is no seam in the curve.
+        int visibleCount = 1;
+        for (int i = firstVisible; i < last && i < endStep; i++) {
+            float progress = (i - startStep) / (endStep - startStep);
+            trajectoryPoints[visibleCount++] = trajectoryPoints[i] + Vector3.Lerp(startOffset, endOffset, progress);
+        }
+
+        trajectoryPoints[0] = barrelTip;
+        trajectoryPoints[visibleCount++] = contact;
+        return visibleCount;
+    }
+
+    private void UpdateFullChargeFeedback()
+    {
+        if (!showedFullCharge) {
+            showedFullCharge = true;
+            shakeStartedAt = Time.timeAsDouble;
+            fullChargeIndicator.alpha = 1f;
+            fullChargeIndicator.gameObject.SetActive(true);
+        }
+
+        double phase = (Time.timeAsDouble - shakeStartedAt) * fullChargeShakeFrequency % 1.0;
+        float angle = Mathf.Sin((float)phase * (2f * Mathf.PI)) * fullChargeShakeAngle;
+        gunGraphics.localRotation = gunRestRotation * Quaternion.Euler(0f, 0f, angle);
     }
 
     public void SpearCollected(HarpoonSpear spear, bool wasReturning) {
@@ -200,10 +319,8 @@ public class HarpoonGun : WeaponClass
 
     private void HandleWeaponRotation() {
         Vector2 facing = playerComponent.facing;
-
         float angle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle));
-
         SpriteRenderer[] children = GetComponentsInChildren<SpriteRenderer>();
         bool shouldFlip = angle > 90 || angle < -90;
         foreach (SpriteRenderer sr in children)

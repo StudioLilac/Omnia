@@ -1,6 +1,7 @@
 using System;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Enemies;
 using Omnia.Utils;
 using Omnia.Rendering;
@@ -21,9 +22,12 @@ public class HarpoonSpear : MonoBehaviour {
     public LayerMask groundLayer;
     public LayerMask semisolidLayer;
 
-    public Collider2D Collider2D;
+    public BoxCollider2D Collider2D;
     public Rigidbody2D Rigidbody2D;
 
+    private PhysicsScene2D flightScene;
+    private int terrainLayers;
+    private float tipReach;
     private bool dropped;
     private bool collectable;
     private IEnumerator cooldown;
@@ -52,6 +56,10 @@ public class HarpoonSpear : MonoBehaviour {
         PullTo = null;
         playerAbsorb = false;
 
+        flightScene = gameObject.scene.GetPhysicsScene2D();
+        terrainLayers = (groundLayer | semisolidLayer) & Physics2D.GetLayerCollisionMask(gameObject.layer);
+        tipReach = (Collider2D.size.x * 0.5f + Collider2D.offset.x) * Mathf.Abs(transform.lossyScale.x);
+
         player = GameObject.Find("Player")?.GetComponent<Player>();
         if (player == null) {
             Debug.LogWarning("Player not found or Player script is not attached to the GameObject.");
@@ -78,7 +86,7 @@ public class HarpoonSpear : MonoBehaviour {
         cooldown = null;
     }
 
-    public void Fire(HarpoonGun gun, float launchSpeed, float damageBonus, bool isFullyCharged) {
+    public void Fire(HarpoonGun gun, Vector2 launchVelocity, float gravityScale, float damageBonus, bool isFullyCharged) {
         AudioManager.Instance.PlaySFX(AudioTracks.HarpoonLaunch);
         this.gun = gun;
         shotDamageBonus = damageBonus;
@@ -91,7 +99,46 @@ public class HarpoonSpear : MonoBehaviour {
         transform.position = gun.transform.position;
         transform.rotation = gun.transform.rotation;
 
-        Rigidbody2D.linearVelocity = gun.transform.right * launchSpeed;
+        Rigidbody2D.gravityScale = gravityScale;
+        Rigidbody2D.linearVelocity = launchVelocity;
+        // A shot activated during FixedUpdate may enter physics before its own first FixedUpdate.
+        if (Time.inFixedTimeStep) SweepTerrain(gun.transform.position);
+    }
+
+    internal RaycastHit2D TraceFlightStep(ref Vector2 position, ref Vector2 velocity, float gravityScale, float step,
+        out float stepFraction) {
+        Vector2 accelerated = velocity + Physics2D.gravity * (gravityScale * step);
+        Vector2 damped = accelerated / (1f + Rigidbody2D.linearDamping * step);
+        velocity = Vector2.ClampMagnitude(damped, Physics2D.maxTranslationSpeed);
+
+        Vector2 displacement = velocity * step;
+        float distance = displacement.magnitude;
+        RaycastHit2D hit = CastTerrain(position, velocity.normalized, distance);
+        stepFraction = hit ? Mathf.Clamp01((hit.distance - tipReach) / distance) : 1f;
+        position += displacement * stepFraction;
+        return hit;
+    }
+
+    // Check from the spear's center through where its tip will be at the end of the step.
+    internal RaycastHit2D CastTerrain(Vector2 position, Vector2 direction, float travelDistance) {
+        if (direction == Vector2.zero) return default;
+        return flightScene.Raycast(position, direction, travelDistance + tipReach, terrainLayers);
+    }
+
+    private void FixedUpdate() {
+        if (!dropped && !playerAbsorb) SweepTerrain(Rigidbody2D.position);
+    }
+
+    private void SweepTerrain(Vector2 position) {
+        Vector2 velocity = Rigidbody2D.linearVelocity;
+        RaycastHit2D hit = TraceFlightStep(ref position, ref velocity, Rigidbody2D.gravityScale, Time.fixedDeltaTime, out _);
+        if (velocity == Vector2.zero) return;
+
+        Rigidbody2D.rotation = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
+        if (!hit) return;
+
+        Rigidbody2D.position = position;
+        LandOnTerrain(hit.collider);
     }
 
     public void PullEnemy() {
@@ -119,12 +166,6 @@ public class HarpoonSpear : MonoBehaviour {
     }
 
     public void Update() {
-        // Rotate based on velocity
-        if (!dropped && Rigidbody2D.linearVelocity != Vector2.zero) {
-            float angle = Mathf.Atan2(Rigidbody2D.linearVelocity.y, Rigidbody2D.linearVelocity.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle));
-        }
-
         if (playerAbsorb) {
             transform.position = Vector2
                 .MoveTowards(transform.position, player.Center, gun.spearReturnSpeed * Time.deltaTime);
@@ -146,24 +187,11 @@ public class HarpoonSpear : MonoBehaviour {
             return;
         }
 
-        if (playerAbsorb) return;
+        if (playerAbsorb || dropped) return;
 
-        if (other.GetComponent<Enemy>() != null && !dropped) {
+        if (other.TryGetComponent<Enemy>(out var enemy)) {
             AudioManager.Instance.PlaySFX(AudioTracks.HarpoonHit);
-            HandleEnemyCollision(other.GetComponent<Enemy>());
-            return;
-        }
-
-        if (Collider2D.IsTouchingLayers(semisolidLayer) && !dropped) {
-            AudioManager.Instance.PlaySFX(AudioTracks.HarpoonHit);
-            HandleSemisolidCollision(other.gameObject);
-            return;
-        }
-
-        if (Collider2D.IsTouchingLayers(groundLayer) && !dropped) {
-            AudioManager.Instance.PlaySFX(AudioTracks.HarpoonHit);
-            HandleGroundCollision(other.gameObject);
-            return;
+            HandleEnemyCollision(enemy);
         }
     }
 
@@ -214,21 +242,13 @@ public class HarpoonSpear : MonoBehaviour {
         player?.OnHit(damageAmount, enemy);
     }
 
-    private void HandleSemisolidCollision(GameObject semi) {
+    private void LandOnTerrain(Collider2D terrain) {
+        AudioManager.Instance.PlaySFX(AudioTracks.HarpoonHit);
         Freeze();
-        AttachToRigidBody(semi.GetComponent<Rigidbody2D>());
+        AttachToRigidBody(terrain.attachedRigidbody);
         KillSkeweredEnemies();
-        PullTo = gameObject.transform;
-        StartCooldown();
-        StartHarpoonTimer();
-    }
-
-    private void HandleGroundCollision(GameObject ground) {
-        Freeze();
-        AttachToRigidBody(ground.GetComponent<Rigidbody2D>());
-        KillSkeweredEnemies();
-        if (CanPullToGround) {
-            PullTo = gameObject.transform;
+        if (CanPullToGround || (semisolidLayer & (1 << terrain.gameObject.layer)) != 0) {
+            PullTo = transform;
         }
         StartCooldown();
         StartHarpoonTimer();
@@ -279,7 +299,6 @@ public class HarpoonSpear : MonoBehaviour {
         }
 
 
-        Rigidbody2D.gravityScale = 1 * gun.harpoonSpearGravityScale;
         Rigidbody2D.freezeRotation = false;
         dropped = false;
 
