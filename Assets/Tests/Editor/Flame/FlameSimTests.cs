@@ -79,6 +79,16 @@ public class FlameSimTests {
         }
     }
 
+    [Test] public void FireBeyondCurrentRangeIsCooledAwayWhenRetreating() {
+        var sim = new FlameSim(); var settings = Quiet();
+        settings.maxRange = 8; settings.pulsePeriod = 1; settings.coreDroop = 0; settings.aimAwayCooling = 16;
+        sim.Step(true, Pose(), Pose(), settings);
+        var retreat = Pose(-32, 0, 0);
+        sim.Step(false, retreat, retreat, settings);
+        sim.Step(false, retreat, retreat, settings);
+        Assert.AreEqual(0, sim.ParticleCount);
+    }
+
     [Test] public void ContinuedEmissionCannotChangeAnOldParticlesJitterStream() {
         var a = new FlameSim(); var b = new FlameSim(); var settings = Quiet();
         settings.maxRange = 200; settings.coreJitterChance = 1; settings.inheritVelocity = 1;

@@ -45,6 +45,14 @@ public class FlameFlowTests {
         Assert.IsTrue(a.Flow.HasHeat, "This check must include lingering grid heat after core expiry");
         Assert.AreEqual(0, a.ParticleCount);
     }
+
+    [Test] public void HeatBeyondCurrentRangeCoolsAwayQuickly() {
+        var sim = new FlameSim(); var settings = Jet();
+        for (int t = 0; t < 12; t++) sim.Step(true, default, default, settings);
+        Assert.IsTrue(sim.Flow.HasHeat);
+        sim.Flow.CoolOutsideRange(new FlameVector(-1000, 0), settings.maxRange, 2);
+        Assert.IsFalse(sim.Flow.HasHeat);
+    }
     [Test] public void MovingRasterWindowPreservesWorldHeatAndVelocity() {
         const int side = 96;
         var a = new FlameFlow(side, 3); var b = new FlameFlow(side, 3);

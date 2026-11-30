@@ -77,6 +77,37 @@ namespace Omnia.Fire {
             MaxWorldY = hasHeat ? originY + remaining.top : int.MinValue;
         }
 
+        // Keep persistent world-space heat within the muzzle's current range when
+        // the player retreats. Newly injected heat remains unaffected because this
+        // runs before the current tick's sources are added.
+        public void CoolOutsideRange(FlameVector rangeOrigin, float range, float cooling) {
+            if (!HasHeat || cooling <= 0) return;
+            var bounds = written[heat];
+            if (bounds.right < bounds.left || bounds.top < bounds.bottom) return;
+            float squaredRange = Math.Max(1, range);
+            squaredRange *= squaredRange;
+            bool hasHeat = false;
+            var remaining = FlameBounds.Empty;
+            for (int y = bounds.bottom; y <= bounds.top; y++) for (int x = bounds.left; x <= bounds.right; x++) {
+                int index = y * size + x;
+                float value = heat[index];
+                if (value <= 0) continue;
+                float dx = originX + x + 0.5f - rangeOrigin.x, dy = originY + y + 0.5f - rangeOrigin.y;
+                if (dx * dx + dy * dy > squaredRange) {
+                    value = Math.Max(0, value - cooling);
+                    heat[index] = value;
+                }
+                if (value <= 0) continue;
+                hasHeat = true;
+                remaining.Include(x, y);
+            }
+            HasHeat = hasHeat;
+            MinWorldX = hasHeat ? originX + remaining.left : int.MaxValue;
+            MaxWorldX = hasHeat ? originX + remaining.right : int.MinValue;
+            MinWorldY = hasHeat ? originY + remaining.bottom : int.MaxValue;
+            MaxWorldY = hasHeat ? originY + remaining.top : int.MinValue;
+        }
+
         public FlameFlow(int windowSize, uint randomSeed, int velocityResolution = 2) {
             FlameKernels.WarmUp();
             size = windowSize; seed = randomSeed;

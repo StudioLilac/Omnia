@@ -226,6 +226,17 @@ namespace Omnia.Fire {
             return settings.aimAwayCooling * away * away * Math.Max(0, settings.stepSeconds);
         }
 
+        // The simulation is world-space, so a player retreating from their fire can
+        // leave otherwise forward-facing particles beyond the muzzle's current range.
+        // Cool them with the same fast culling rate used for an abruptly changed aim.
+        private static float RangeCooling(FlameParticle particle, FlamePose pose, FlameSimSettings settings) {
+            if (settings.aimAwayCooling <= 0) return 0;
+            float distance = (particle.pos - pose.position).Length;
+            return distance > Math.Max(1, settings.maxRange)
+                ? settings.aimAwayCooling * Math.Max(0, settings.stepSeconds)
+                : 0;
+        }
+
         private void Embers(FlameParticle parent, FlameSimSettings settings) {
             int count = RandomInt(1, 3);
             for (int i = 0; i < count && EmberCount < Math.Max(0, settings.maxEmbers) && freeCount > 0; i++) {
@@ -284,6 +295,7 @@ namespace Omnia.Fire {
                 particle.age++;
                 if (!firing) particle.cooling += Math.Max(0, settings.releaseCooling * settings.stepSeconds);
                 particle.cooling += AimCooling(particle, currentPose, settings);
+                particle.cooling += RangeCooling(particle, currentPose, settings);
                 if (particle.age >= particle.life || particle.dist >= particle.maxDistance) { Kill(i); Embers(particle, settings); continue; }
                 if (Heat(particle, settings) <= 0) { Kill(i); continue; }
                 particles[i] = particle;
@@ -305,11 +317,13 @@ namespace Omnia.Fire {
                 particle.age++;
                 if (!firing) particle.cooling += Math.Max(0, settings.releaseCooling * settings.stepSeconds);
                 particle.cooling += AimCooling(particle, currentPose, settings);
+                particle.cooling += RangeCooling(particle, currentPose, settings);
                 if (particle.age >= particle.life || Heat(particle, settings) <= 0) { Kill(i); continue; }
                 particles[i] = particle;
             }
             var currentAim = new FlameVector((float)Math.Cos(currentPose.angle), (float)Math.Sin(currentPose.angle));
             flow.CoolOutsideAim(currentPose.position, currentAim, settings.aimAwayCooling * Math.Max(0, settings.stepSeconds));
+            flow.CoolOutsideRange(currentPose.position, settings.maxRange, settings.aimAwayCooling * Math.Max(0, settings.stepSeconds));
             Rasterize(currentPose.position, settings, collision);
         }
 
