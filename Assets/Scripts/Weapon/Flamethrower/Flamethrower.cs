@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Enemies;
 using Omnia.Fire;
 using Players;
@@ -16,6 +17,15 @@ public class Flamethrower : WeaponClass {
     [SerializeField] internal float skillForce = 10;
     [SerializeField] private float skillLockDuration = 0.25f;
     [SerializeField] private float introDelayTime = 0.25f;
+    [Header("Damage Hitbox")]
+    [Tooltip("Damage dealt to every target inside the flame hitbox on each damage tick.")]
+    [Min(0)] public float damagePerTick = 3.5f;
+    [Tooltip("Seconds between damage ticks while a target remains inside the flame hitbox.")]
+    [Min(0.01f)] public float damageTickInterval = 0.05f;
+    [Tooltip("World-space height of the rectangular flame damage hitbox.")]
+    [Min(0.01f)] public float damageHitboxHeight = 1.5f;
+    [Tooltip("Temporary in-game overlay for aligning the flame damage hitbox.")]
+    public bool showDamageHitbox = true;
     // Spread upgrades tune the width of the flame stream.
     [HideInInspector] public float blastAngle = 35;
     public FlameEmitter Emitter { get; private set; }
@@ -28,10 +38,13 @@ public class Flamethrower : WeaponClass {
     private float fuelSpent;
     private float refillTimer;
     private float idleTime;
+    private float damageTickTimer;
     private int defaultSpread;
-    private readonly Collider2D[] candidates = new Collider2D[256];
-    private readonly Enemy[] targets = new Enemy[256];
-    private readonly float[] targetHeat = new float[256];
+    private BoxCollider2D damageHitbox;
+    private FlamethrowerDamageHitbox damageHitboxTrigger;
+    private SpriteRenderer damageHitboxDebug;
+    private Sprite damageHitboxDebugSprite;
+    private readonly HashSet<Enemy> damageTargets = new HashSet<Enemy>();
     private Vector3 barrelOffset;
     private readonly System.Random critRandom = new System.Random(1729);
 
@@ -42,7 +55,17 @@ public class Flamethrower : WeaponClass {
         Emitter.solidLayers = groundLayer;
         defaultSpread = Emitter.spread;
         if (barrelPosition != null) barrelOffset = barrelPosition.transform.localPosition;
-        Emitter.SimulationTick += DamageTick;
+        var hitbox = new GameObject("Flamethrower Damage Hitbox") { layer = 0 };
+        hitbox.transform.SetParent(transform, false);
+        damageHitbox = hitbox.AddComponent<BoxCollider2D>();
+        damageHitbox.isTrigger = true;
+        damageHitbox.enabled = false;
+        var hitboxBody = hitbox.AddComponent<Rigidbody2D>();
+        hitboxBody.bodyType = RigidbodyType2D.Kinematic;
+        hitboxBody.useFullKinematicContacts = true;
+        damageHitboxTrigger = hitbox.AddComponent<FlamethrowerDamageHitbox>();
+        damageHitboxTrigger.Initialize(this);
+        CreateDamageHitboxDebug();
     }
 
     public override void SetTriggerHeld(bool held) { triggerHeld = held; }
@@ -55,6 +78,7 @@ public class Flamethrower : WeaponClass {
             triggerHeld = false;
             burstTimer = 0;
             Emitter.IsFiring = false;
+            UpdateDamageHitbox(false);
         }
     }
 
@@ -79,6 +103,7 @@ public class Flamethrower : WeaponClass {
         burstTimer = Mathf.Max(0, burstTimer - Time.deltaTime);
         bool firing = selected && (burstTimer > 0 || triggerHeld && (!useFuel || CurrentAmmo > 0));
         Emitter.IsFiring = firing;
+        UpdateDamageHitbox(firing);
         Emitter.spread = Mathf.Max(0, Mathf.RoundToInt(defaultSpread * Mathf.Max(0, blastAngle) / 35f));
         if (!useFuel) {
             CurrentAmmo = maxAmmoCount;
@@ -103,55 +128,55 @@ public class Flamethrower : WeaponClass {
         }
     }
 
-    private void DamageTick(float seconds) {
-        // Old fire keeps damaging in world space even after this weapon is hidden.
-        if (player == null || Emitter.Renderer.VisibleCount == 0) return;
-        Player character = player.GetComponent<Player>();
-        var filter = new ContactFilter2D { useTriggers = true };
-        filter.SetLayerMask(hittableLayerMask);
-        var renderer = Emitter.Renderer;
-        if (!renderer.DamageBounds(Emitter.damageThreshold, out var damageBounds, out var damageCells)) return;
-        int count = Physics2D.OverlapBox(damageBounds.center, damageBounds.size, 0, filter, candidates);
-        int targetCount = 0;
-        for (int c = 0; c < count; c++) {
-            var collider = candidates[c];
-            Enemy enemy = collider.GetComponentInParent<Enemy>();
-            if (enemy == null) continue;
-            float intensity = 0;
-            var bounds = collider.bounds;
-            var cells = renderer.IntersectPixels(bounds, damageCells);
-            if (cells.right < cells.left || cells.top < cells.bottom) continue;
-            int area = (cells.right - cells.left + 1) * (cells.top - cells.bottom + 1);
-            // Small enemies inspect their own rectangle; very large colliders use
-            // the sparse visible list instead of walking mostly empty pixels.
-            bool useRectangle = area < renderer.VisibleCount;
-            int samples = useRectangle ? area : renderer.VisibleCount;
-            int width = cells.right - cells.left + 1;
-            for (int i = 0; i < samples; i++) {
-                int pixel = useRectangle ? renderer.CellIndex(cells.left + i % width, cells.bottom + i / width) : renderer.VisibleIndex(i);
-                float heat = renderer.PixelHeat(pixel);
-                if (heat <= Emitter.damageThreshold) continue;
-                float weighted = heat * (Emitter.IsCoreHeat(heat) ? Emitter.coreDamageMultiplier : Emitter.wingDamageMultiplier);
-                if (weighted <= intensity) continue;
-                Vector2 point = renderer.PixelWorld(pixel);
-                if (bounds.Contains(new Vector3(point.x, point.y, bounds.center.z)) && collider.OverlapPoint(point)) intensity = weighted;
-            }
-            if (intensity <= 0) continue;
-            int index = 0;
-            while (index < targetCount && targets[index] != enemy) index++;
-            if (index == targetCount) { targets[index] = enemy; targetHeat[index] = intensity; targetCount++; }
-            else targetHeat[index] = Mathf.Max(targetHeat[index], intensity);
+    private void UpdateDamageHitbox(bool firing) {
+        if (damageHitbox == null) return;
+        float range = Emitter != null ? Emitter.range : 0;
+        Vector2 barrel = barrelPosition != null ? barrelPosition.transform.localPosition : Vector2.zero;
+        damageHitbox.transform.localPosition = barrel + Vector2.right * (range * 0.5f);
+        damageHitbox.size = new Vector2(Mathf.Max(0.01f, range), damageHitboxHeight);
+        if (damageHitboxDebug != null) {
+            damageHitboxDebug.size = damageHitbox.size;
+            damageHitboxDebug.enabled = showDamageHitbox;
+            damageHitboxDebug.color = firing ? new Color(1, 0.25f, 0, 0.35f) : new Color(1, 0.25f, 0, 0.15f);
         }
-        for (int i = 0; i < targetCount; i++) {
-            Enemy enemy = targets[i];
-            targets[i] = null;
+        if (damageHitbox.enabled == firing) return;
+        damageHitbox.enabled = firing;
+        damageTargets.Clear();
+        damageTickTimer = 0;
+    }
+
+    private void FixedUpdate() {
+        if (damageHitbox == null || !damageHitbox.enabled || player == null) return;
+        damageTickTimer += Time.fixedDeltaTime;
+        if (damageTickTimer < damageTickInterval) return;
+        damageTickTimer %= damageTickInterval;
+        Player character = player.GetComponent<Player>();
+        foreach (Enemy enemy in damageTargets) {
             if (enemy == null) continue;
             bool crit = critRandom.NextDouble() < character.critChance;
-            float amount = damage * seconds * targetHeat[i] * character.damageMultiplier;
+            float amount = damagePerTick * character.damageMultiplier;
             if (crit) amount *= character.critMultiplier;
             enemy.Hurt(amount, stagger: false, crit: crit);
             character.OnHit(amount, enemy);
         }
+    }
+
+    internal void TrackDamageTarget(Enemy enemy) {
+        if (damageHitbox == null || !damageHitbox.enabled) return;
+        if (enemy != null) damageTargets.Add(enemy);
+    }
+
+    internal void UntrackDamageTarget(Enemy enemy) {
+        if (enemy != null) damageTargets.Remove(enemy);
+    }
+
+    private void CreateDamageHitboxDebug() {
+        damageHitboxDebug = damageHitbox.gameObject.AddComponent<SpriteRenderer>();
+        damageHitboxDebugSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.one * 0.5f, 1);
+        damageHitboxDebug.sprite = damageHitboxDebugSprite;
+        damageHitboxDebug.drawMode = SpriteDrawMode.Tiled;
+        damageHitboxDebug.sortingLayerID = weaponSprite != null ? weaponSprite.sortingLayerID : 0;
+        damageHitboxDebug.sortingOrder = weaponSprite != null ? weaponSprite.sortingOrder + 10 : 10;
     }
 
     public override bool UseSkill() {
@@ -174,6 +199,10 @@ public class Flamethrower : WeaponClass {
         triggerHeld = false;
         burstTimer = 0;
         if (Emitter != null) Emitter.IsFiring = false;
+        UpdateDamageHitbox(false);
     }
-    protected virtual void OnDestroy() { if (Emitter != null) Emitter.SimulationTick -= DamageTick; }
+
+    protected virtual void OnDestroy() {
+        if (damageHitboxDebugSprite != null) Destroy(damageHitboxDebugSprite);
+    }
 }
