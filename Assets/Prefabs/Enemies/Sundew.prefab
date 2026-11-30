@@ -478,7 +478,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maximumHealth: 35
   currentHealth: 35
-  attack: 1
+  attack: 17
   knockbackForce: 8
   knockbackAngle: 45
   staggerDurationS: 1
