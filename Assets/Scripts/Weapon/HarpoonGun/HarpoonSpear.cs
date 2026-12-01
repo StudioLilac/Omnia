@@ -37,6 +37,8 @@ public class HarpoonSpear : MonoBehaviour {
     private Player player;
     private bool playerAbsorb;
     private IEnumerator absorbCooldown;
+    private SpriteRenderer spearSprite;
+    private LineRenderer rope;
 
     // Tracking enemy
     public List<Enemy> TaggedEnemies { get; private set; }
@@ -84,6 +86,20 @@ public class HarpoonSpear : MonoBehaviour {
         Enemy.Death -= HandleEnemyDeath;
         absorbCooldown = null;
         cooldown = null;
+        if (rope != null) rope.enabled = false;
+    }
+
+    internal void InitializeRope(Material material) {
+        spearSprite = GetComponentInChildren<SpriteRenderer>(true);
+        rope = gameObject.AddComponent<LineRenderer>();
+        rope.sharedMaterial = material;
+        rope.useWorldSpace = true;
+        rope.positionCount = 2;
+        rope.startWidth = rope.endWidth = 0.0625f;
+        rope.startColor = rope.endColor = new Color32(143, 89, 51, 255);
+        rope.sortingLayerID = spearSprite.sortingLayerID;
+        rope.sortingOrder = spearSprite.sortingOrder - 1;
+        rope.enabled = false;
     }
 
     public void Fire(HarpoonGun gun, Vector2 launchVelocity, float gravityScale, float damageBonus, bool isFullyCharged) {
@@ -179,6 +195,18 @@ public class HarpoonSpear : MonoBehaviour {
                 HandlePlayerCollision();
             }
         }
+    }
+
+    private void LateUpdate() {
+        if (rope == null) return;
+        rope.enabled = gun != null;
+        if (!rope.enabled) return;
+
+        Bounds bounds = spearSprite.localBounds;
+        Vector3 tail = bounds.center;
+        tail.x = bounds.min.x;
+        rope.SetPosition(0, gun.RopeOrigin);
+        rope.SetPosition(1, spearSprite.transform.TransformPoint(tail));
     }
 
     void OnTriggerEnter2D(Collider2D other) {

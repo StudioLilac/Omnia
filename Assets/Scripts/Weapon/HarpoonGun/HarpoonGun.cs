@@ -20,7 +20,7 @@ public class HarpoonGun : WeaponClass
     [SerializeField] private AnimationCurve damageBonusByCharge;
 
     [Header("Full Charge Feedback")]
-    [SerializeFieldq] private float fullChargeShakeFrequency;
+    [SerializeField] private float fullChargeShakeFrequency;
     [SerializeField] private float fullChargeShakeAngle;
     [SerializeField] private float indicatorFadeDuration;
     [SerializeField] private float indicatorHeightAboveCenter;
@@ -51,6 +51,9 @@ public class HarpoonGun : WeaponClass
 
     private float ChargeSeconds => (float)(Time.timeAsDouble - chargeStartedAt);
 
+    internal Vector3 RopeOrigin => playerComponent.weapons[playerComponent.selectedWeapon] == this
+        ? barrelPosition.transform.position : transform.position;
+
     private void Awake()
     {
         gunRestRotation = gunGraphics.localRotation;
@@ -61,6 +64,7 @@ public class HarpoonGun : WeaponClass
         harpoonSpear = Instantiate(harpoonSpearPrefab, transform.position, transform.rotation)
             .GetComponent<HarpoonSpear>();
         harpoonSpear.gameObject.SetActive(false);
+        harpoonSpear.InitializeRope(trajectoryLine.sharedMaterial);
         base.Start();
     }
 
