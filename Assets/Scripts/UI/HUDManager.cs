@@ -121,7 +121,7 @@ namespace UI {
         private IEnumerator AnimateHeldChunk(RectTransform rect) {
             // Hits reset the timer, so the hold lasts until there has been no damage for the hold time
             while (heldChunkTimer < damageChunkHoldTime) {
-                // Keep the left edge on the red fill so further hits extend the chunk and theoretical heals trim it
+                // Keep the left edge on the red fill so further hits extend the chunk and heals trim it
                 if (!TrackHealth(rect)) {
                     heldChunk = null;
                     yield break;
@@ -153,7 +153,6 @@ namespace UI {
         }
 
         // Moves the chunk's left edge to the current health. Destroys the chunk and returns false once health reaches its right edge.
-        // This is fairly theoretical, since Player doesn't seem to have any healing methods
         private bool TrackHealth(RectTransform rect) {
             float healthFraction = healthSlider.normalizedValue;
             if (healthFraction >= rect.anchorMax.x) {
