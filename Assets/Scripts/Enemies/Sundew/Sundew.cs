@@ -6,6 +6,7 @@ using Enemies.Common.Behaviour;
 using Omnia.State;
 using Players;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Enemies.Sundew {
     public class Sundew : Enemy {
@@ -20,10 +21,9 @@ namespace Enemies.Sundew {
         [SerializeField] private float maxLaunchAngle;
         [SerializeField] private float projectileVelocityMultiplier;
         [SerializeField] private float upwardFlightDuration;
-        [SerializeField] private float warningDuration;
+        [SerializeField] private float curveDuration;
         [SerializeField] private float fallSpeed;
 
-        [SerializeField] internal SpriteRenderer sprite;
         [SerializeField] internal Animator animator;
         [SerializeField] internal Rigidbody2D rb;
         [SerializeField] internal LayerMask ground;
@@ -33,7 +33,6 @@ namespace Enemies.Sundew {
 
         private readonly List<SundewProjectile> activeProjectiles = new();
         private bool volleyActive;
-        private static Material telegraphMaterial;
 
         private struct ShotPath {
             public Vector2 FallStart;
@@ -85,24 +84,12 @@ namespace Enemies.Sundew {
 
             var targetBounds = FindAnyObjectByType<Player>().hitbox.bounds;
             var cameraTop = Camera.main.ViewportToWorldPoint(new Vector3(0.5f, 1f, 1f)).y;
-            var telegraphs = new GameObject("Sundew telegraphs").transform;
-            telegraphs.SetParent(transform, false);
-            var lines = new LineRenderer[shots.Length];
             Coroutine lastCurve = null;
-            for (var i = 0; i < shots.Length; i++) {
-                var (shot, launchOffset) = shots[i];
+            foreach (var (shot, launchOffset) in shots) {
                 shot.rb.simulated = false;
                 var path = AimShot(targetBounds.center, targetBounds.size.x, cameraTop);
-                lines[i] = CreateTelegraph(path, telegraphs);
-                lastCurve = StartCoroutine(CurveAndFall(shot, path, warningDuration + launchOffset));
+                lastCurve = StartCoroutine(CurveAndFall(shot, path, curveDuration + launchOffset));
             }
-
-            for (var t = 0f; t < warningDuration; t += Time.deltaTime) {
-                var alpha = 0.8f * Mathf.Clamp01(Mathf.Min(t, warningDuration - t) / Mathf.Min(0.2f, warningDuration * 0.5f));
-                foreach (var line in lines) line.startColor = line.endColor = new Color(1f, 0.1f, 0.1f, alpha);
-                yield return null;
-            }
-            Destroy(telegraphs.gameObject);
             yield return lastCurve;
             volleyActive = false;
         }
@@ -126,24 +113,6 @@ namespace Enemies.Sundew {
             }
             shot.FollowCurve(origin, control1, control2, path.FallStart, 1f, duration);
             shot.BeginFall(path.Direction, fallSpeed * projectileVelocityMultiplier, path.GroundCheckStart, ground);
-        }
-
-        private LineRenderer CreateTelegraph(ShotPath path, Transform parent) {
-            var hit = Physics2D.Raycast(path.GroundCheckStart, path.Direction, Mathf.Infinity, ground);
-            var start = path.FallStart - path.Direction * 50f;
-            var end = hit ? hit.point : path.GroundCheckStart + path.Direction * 100f;
-            if (telegraphMaterial == null) telegraphMaterial = new Material(Shader.Find("Sprites/Default"));
-            var line = new GameObject("Sundew path").AddComponent<LineRenderer>();
-            line.transform.SetParent(parent, false);
-            line.sharedMaterial = telegraphMaterial;
-            line.startColor = line.endColor = Color.clear;
-            line.startWidth = line.endWidth = 0.04f;
-            line.positionCount = 2;
-            line.SetPosition(0, start);
-            line.SetPosition(1, end);
-            line.sortingLayerID = sprite.sortingLayerID;
-            line.sortingOrder = sprite.sortingOrder + 20;
-            return line;
         }
 
         private void Attack(Player it, SundewProjectile by) {
