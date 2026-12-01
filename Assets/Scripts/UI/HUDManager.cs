@@ -22,6 +22,7 @@ namespace UI {
         [SerializeField] private Color damageChunkHoldColor = Color.purple;
         [SerializeField] private Color damageChunkFallColor = Color.white;
         [SerializeField] private float damageChunkHoldTime = 1.0f;
+        [SerializeField] private float damageChunkDrainDuration = 0.5f;
         [SerializeField] private float damageChunkFallDuration = 0.5f;
         [SerializeField] private float damageChunkFallDistance = 40f;
 
@@ -81,8 +82,15 @@ namespace UI {
             }
         }
 
-        // Spawns an image over the lost portion of the bar: it holds in the hold color, then turns white and falls away.
+        // Spawns a purple chunk over the lost portion of the bar. After the hold, a white copy falls away
+        // while the purple chunk shrinks left to meet the red fill.
         private void SpawnDamageChunk(float oldFraction) {
+            Image chunk = CreateChunk(healthSlider.normalizedValue, Mathf.Clamp01(oldFraction), damageChunkHoldColor);
+            heldChunk = chunk.rectTransform;
+            StartCoroutine(AnimateHeldChunk(chunk.rectTransform));
+        }
+
+        private Image CreateChunk(float left, float right, Color color) {
             RectTransform fill = healthSlider.fillRect;
 
             GameObject chunk = new GameObject("Damage Chunk", typeof(RectTransform), typeof(Image));
@@ -92,47 +100,77 @@ namespace UI {
             rect.SetParent(fill.parent, false);
             // Draw just before the bar container so the chunk renders underneath it, like the red fill
             rect.SetSiblingIndex(healthBar.transform.GetSiblingIndex());
-            rect.anchorMin = new Vector2(healthSlider.normalizedValue, fill.anchorMin.y);
-            rect.anchorMax = new Vector2(Mathf.Clamp01(oldFraction), fill.anchorMax.y);
-            // // Match the fill's right-edge inset at both ends so the chunk sits flush against the red fill
+            rect.anchorMin = new Vector2(left, fill.anchorMin.y);
+            rect.anchorMax = new Vector2(right, fill.anchorMax.y);
+            // Match the fill's right-edge inset at both ends so the chunk sits flush against the red fill
             rect.offsetMin = new Vector2(fill.offsetMax.x, fill.offsetMin.y);
             rect.offsetMax = new Vector2(fill.offsetMax.x, fill.offsetMax.y);
 
             image.raycastTarget = false;
-            image.color = damageChunkHoldColor;
+            image.color = color;
 
             damageChunks.Add(chunk);
-            heldChunk = rect;
-            StartCoroutine(AnimateDamageChunk(chunk, rect, image));
+            return image;
         }
 
-        private IEnumerator AnimateDamageChunk(GameObject chunk, RectTransform rect, Image image) {
+        private void DestroyChunk(GameObject chunk) {
+            damageChunks.Remove(chunk);
+            Destroy(chunk);
+        }
+
+        private IEnumerator AnimateHeldChunk(RectTransform rect) {
             // Hits reset the timer, so the hold lasts until there has been no damage for the hold time
             while (heldChunkTimer < damageChunkHoldTime) {
-                // Keep the left edge on the red fill so further hits extend the chunk and heals trim it
-                float healthFraction = healthSlider.normalizedValue;
-                if (healthFraction >= rect.anchorMax.x) {
-                    // Healed past the whole chunk, so there is nothing left to drop
+                // Keep the left edge on the red fill so further hits extend the chunk and theoretical heals trim it
+                if (!TrackHealth(rect)) {
                     heldChunk = null;
-                    damageChunks.Remove(chunk);
-                    Destroy(chunk);
                     yield break;
                 }
-
-                rect.anchorMin = new Vector2(healthFraction, rect.anchorMin.y);
                 heldChunkTimer += Time.deltaTime;
                 yield return null;
             }
 
+            // Later hits now start a new held chunk instead of extending this one
             heldChunk = null;
 
-            image.color = damageChunkFallColor;
+            Image fallingChunk = CreateChunk(rect.anchorMin.x, rect.anchorMax.x, damageChunkFallColor);
+            StartCoroutine(FallChunk(fallingChunk));
+
+            float startRight = rect.anchorMax.x;
+            float timeElapsed = 0f;
+
+            while (timeElapsed < damageChunkDrainDuration) {
+                if (!TrackHealth(rect)) {
+                    yield break;
+                }
+                float right = Mathf.Lerp(startRight, rect.anchorMin.x, EaseOutQuad(timeElapsed / damageChunkDrainDuration));
+                rect.anchorMax = new Vector2(right, rect.anchorMax.y);
+                timeElapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            DestroyChunk(rect.gameObject);
+        }
+
+        // Moves the chunk's left edge to the current health. Destroys the chunk and returns false once health reaches its right edge.
+        // This is fairly theoretical, since Player doesn't seem to have any healing methods
+        private bool TrackHealth(RectTransform rect) {
+            float healthFraction = healthSlider.normalizedValue;
+            if (healthFraction >= rect.anchorMax.x) {
+                DestroyChunk(rect.gameObject);
+                return false;
+            }
+            rect.anchorMin = new Vector2(healthFraction, rect.anchorMin.y);
+            return true;
+        }
+
+        private IEnumerator FallChunk(Image image) {
+            RectTransform rect = image.rectTransform;
             Vector2 startPosition = rect.anchoredPosition;
             float timeElapsed = 0f;
 
             while (timeElapsed < damageChunkFallDuration) {
                 float t = timeElapsed / damageChunkFallDuration;
-                // Quadratic ease-in reads as gravity
                 rect.anchoredPosition = startPosition + Vector2.down * (damageChunkFallDistance * t * t);
                 Color color = damageChunkFallColor;
                 color.a *= 1f - t;
@@ -141,8 +179,7 @@ namespace UI {
                 yield return null;
             }
 
-            damageChunks.Remove(chunk);
-            Destroy(chunk);
+            DestroyChunk(image.gameObject);
         }
 
         private void ClearDamageChunks() {
