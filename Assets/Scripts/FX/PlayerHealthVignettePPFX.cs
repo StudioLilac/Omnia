@@ -27,8 +27,6 @@ namespace FX {
         private float lowHpTarget;
         private float flashWeight;
 
-        private int lastHealth = -1;
-
         public void Awake() {
             if (volume == null || !volume.profile.TryGet(out vignette)) {
                 Debug.LogError("PlayerHealthVignettePPFX: no Vignette override found on the Volume profile.", this);
@@ -46,19 +44,20 @@ namespace FX {
 
         public void OnEnable() {
             Player.OnHealthChanged += OnPlayerHealthChanged;
+            Player.OnDamage += OnPlayerDamage;
         }
 
         public void OnDisable() {
             Player.OnHealthChanged -= OnPlayerHealthChanged;
+            Player.OnDamage -= OnPlayerDamage;
         }
 
         private void OnPlayerHealthChanged(int health) {
-            if (lastHealth >= 0 && health < lastHealth) {
-                flashWeight = 1f;
-            }
-
-            lastHealth = health;
             lowHpTarget = health <= hpThreshold ? 1f : 0f;
+        }
+
+        private void OnPlayerDamage(Player player, int damage) {
+            if (damage > 0) flashWeight = 1f;
         }
 
         public void Update() {

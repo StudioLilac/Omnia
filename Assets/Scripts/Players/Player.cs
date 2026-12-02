@@ -183,6 +183,7 @@ namespace Players {
         public static event Action<int> OnHealthChanged;
         public static event Action<int> OnWeaponChanged;
         public static event Action<float> OnSkillCooldownUpdated;
+        public static event Action<Player, int> OnDamage; // Similar to Enemy, should be reserved for UI behaviour
 
         public static event Action<float, Enemy> OnEnemyHit;
 
@@ -304,6 +305,7 @@ namespace Players {
 
             combatTimer.Start();
             CurrentHealth -= (int)damage;
+            OnDamage?.Invoke(this, (int)damage);
             currentHurtInvulnerability = hurtInvulnerabilityTime;
             if (!knockbackImmune) {
                 UseExternalVelocity(velocity, lockout);

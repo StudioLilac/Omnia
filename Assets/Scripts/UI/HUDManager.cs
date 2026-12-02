@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Players;
 using UnityEngine;
 using UnityEngine.UI;
-using Utils;
 
 namespace UI {
     public class HUDManager: MonoBehaviour {
