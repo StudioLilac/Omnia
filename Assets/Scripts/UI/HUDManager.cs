@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Players;
 using UnityEngine;
 using UnityEngine.UI;
-using Utils;
 
 namespace UI {
     public class HUDManager: MonoBehaviour {
@@ -17,10 +16,19 @@ namespace UI {
             }
         }
 
-        [SerializeField] private Transform healthContainer;
-        [SerializeField] private GameObject heartPrefab;
-        [SerializeField] private GameObject halfHeartPrefab;
-        [SerializeField] private GameObject emptyHeartPrefab;
+        [SerializeField] private Slider healthSlider;
+        [SerializeField] private Image healthBar;
+        [SerializeField] private Color damageChunkHoldColor = Color.purple;
+        [SerializeField] private Color damageChunkFallColor = Color.white;
+        [SerializeField] private float damageChunkHoldTime = 1.0f;
+        [SerializeField] private float damageChunkDrainDuration = 0.5f;
+        [SerializeField] private float damageChunkFallDuration = 0.5f;
+        [SerializeField] private float damageChunkFallDistance = 40f;
+
+        private readonly List<GameObject> damageChunks = new();
+        // The chunk still in its hold phase, which later hits extend instead of spawning a new one
+        private RectTransform heldChunk;
+        private float heldChunkTimer;
 
         [SerializeField] private Slider skillCooldownSlider;
 
@@ -33,10 +41,9 @@ namespace UI {
         [SerializeField] private Image weaponRenderer;
 
         [SerializeField] private Slider flowSlider;
-        [SerializeField] private Image lowHealthEffect;
+
         private Coroutine lowHealthCoroutine;
         private Coroutine flowAnimationCoroutine;
-        private Coroutine bearEffectCoroutine;
 
         protected void Awake() {
             FindPlayer();
@@ -48,7 +55,6 @@ namespace UI {
             Player.OnWeaponChanged += SetWeaponSprites;
             WeaponClass.OnAmmoChanged += UpdateAmmo;
             Player.OnSkillCooldownUpdated += UpdateSkillCooldown;
-            Player.OnBearEffectReady += UpdateBearEffect;
         }
 
         private void OnDisable() {
@@ -57,33 +63,131 @@ namespace UI {
             Player.OnWeaponChanged -= SetWeaponSprites;
             WeaponClass.OnAmmoChanged -= UpdateAmmo;
             Player.OnSkillCooldownUpdated -= UpdateSkillCooldown;
-            Player.OnBearEffectReady -= UpdateBearEffect;
+            // Coroutines stop on disable, so remove any chunks mid-animation
+            ClearDamageChunks();
         }
 
         private void UpdateHealth(int currentHealth) {
-            foreach (Transform child in healthContainer) {
-                Destroy(child.gameObject);
+            float oldHealth = healthSlider.value;
+            healthSlider.maxValue = player.maximumHealth;
+            healthSlider.value = currentHealth;
+
+            if (currentHealth >= oldHealth) return;
+
+            // Later hits during the hold extend the existing chunk and restart its hold
+            heldChunkTimer = 0f;
+            if (!heldChunk) {
+                SpawnDamageChunk(oldHealth / healthSlider.maxValue);
             }
+        }
 
-            int maxHearts = player.maximumHealth / 2;
-            int fullHearts = currentHealth / 2;
-            bool hasHalfHeart = currentHealth % 2 == 1;
+        // Spawns a purple chunk over the lost portion of the bar. After the hold, a white copy falls away
+        // while the purple chunk shrinks left to meet the red fill.
+        private void SpawnDamageChunk(float oldFraction) {
+            Image chunk = CreateChunk(healthSlider.normalizedValue, Mathf.Clamp01(oldFraction), damageChunkHoldColor);
+            heldChunk = chunk.rectTransform;
+            StartCoroutine(AnimateHeldChunk(chunk.rectTransform));
+        }
 
-            List<GameObject> heartObjects = new List<GameObject>();
+        private Image CreateChunk(float left, float right, Color color) {
+            RectTransform fill = healthSlider.fillRect;
 
-            for (int i = 0; i < maxHearts; i++) {
-                GameObject heartInstance;
+            GameObject chunk = new GameObject("Damage Chunk", typeof(RectTransform), typeof(Image));
+            RectTransform rect = chunk.GetComponent<RectTransform>();
+            Image image = chunk.GetComponent<Image>();
 
-                if (i < fullHearts) {
-                    heartInstance = Instantiate(heartPrefab, healthContainer);
-                } else if (hasHalfHeart && i == fullHearts) {
-                    heartInstance = Instantiate(halfHeartPrefab, healthContainer);
-                } else {
-                    heartInstance = Instantiate(emptyHeartPrefab, healthContainer);
+            rect.SetParent(fill.parent, false);
+            // Draw just before the bar container so the chunk renders underneath it, like the red fill
+            rect.SetSiblingIndex(healthBar.transform.GetSiblingIndex());
+            rect.anchorMin = new Vector2(left, fill.anchorMin.y);
+            rect.anchorMax = new Vector2(right, fill.anchorMax.y);
+            // Match the fill's right-edge inset at both ends so the chunk sits flush against the red fill
+            rect.offsetMin = new Vector2(fill.offsetMax.x, fill.offsetMin.y);
+            rect.offsetMax = new Vector2(fill.offsetMax.x, fill.offsetMax.y);
+
+            image.raycastTarget = false;
+            image.color = color;
+
+            damageChunks.Add(chunk);
+            return image;
+        }
+
+        private void DestroyChunk(GameObject chunk) {
+            damageChunks.Remove(chunk);
+            Destroy(chunk);
+        }
+
+        private IEnumerator AnimateHeldChunk(RectTransform rect) {
+            // Hits reset the timer, so the hold lasts until there has been no damage for the hold time
+            while (heldChunkTimer < damageChunkHoldTime) {
+                // Keep the left edge on the red fill so further hits extend the chunk and heals trim it
+                if (!TrackHealth(rect)) {
+                    heldChunk = null;
+                    yield break;
                 }
-
-                heartObjects.Add(heartInstance);
+                heldChunkTimer += Time.deltaTime;
+                yield return null;
             }
+
+            // Later hits now start a new held chunk instead of extending this one
+            heldChunk = null;
+
+            Image fallingChunk = CreateChunk(rect.anchorMin.x, rect.anchorMax.x, damageChunkFallColor);
+            StartCoroutine(FallChunk(fallingChunk));
+
+            float startRight = rect.anchorMax.x;
+            float timeElapsed = 0f;
+
+            while (timeElapsed < damageChunkDrainDuration) {
+                if (!TrackHealth(rect)) {
+                    yield break;
+                }
+                float right = Mathf.Lerp(startRight, rect.anchorMin.x, EaseOutQuad(timeElapsed / damageChunkDrainDuration));
+                rect.anchorMax = new Vector2(right, rect.anchorMax.y);
+                timeElapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            DestroyChunk(rect.gameObject);
+        }
+
+        // Moves the chunk's left edge to the current health. Destroys the chunk and returns false once health reaches its right edge.
+        private bool TrackHealth(RectTransform rect) {
+            float healthFraction = healthSlider.normalizedValue;
+            if (healthFraction >= rect.anchorMax.x) {
+                DestroyChunk(rect.gameObject);
+                return false;
+            }
+            rect.anchorMin = new Vector2(healthFraction, rect.anchorMin.y);
+            return true;
+        }
+
+        private IEnumerator FallChunk(Image image) {
+            RectTransform rect = image.rectTransform;
+            Vector2 startPosition = rect.anchoredPosition;
+            float timeElapsed = 0f;
+
+            while (timeElapsed < damageChunkFallDuration) {
+                float t = timeElapsed / damageChunkFallDuration;
+                rect.anchoredPosition = startPosition + Vector2.down * (damageChunkFallDistance * t * t);
+                Color color = damageChunkFallColor;
+                color.a *= 1f - t;
+                image.color = color;
+                timeElapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            DestroyChunk(image.gameObject);
+        }
+
+        private void ClearDamageChunks() {
+            foreach (GameObject chunk in damageChunks) {
+                if (chunk) {
+                    Destroy(chunk);
+                }
+            }
+            damageChunks.Clear();
+            heldChunk = null;
         }
 
         private void UpdateFlow(float targetFlow) {
@@ -121,20 +225,6 @@ namespace UI {
             skillCooldownSlider.value = progress;
         }
 
-        private void UpdateBearEffect(bool ready) {
-            if (ready) {
-                if (bearEffectCoroutine == null) {
-                    bearEffectCoroutine = StartCoroutine(PulseHearts());
-                }
-            } else {
-                if (bearEffectCoroutine != null) {
-                    StopCoroutine(bearEffectCoroutine);
-                    bearEffectCoroutine = null;
-                    SetHeartAlpha(1f);
-                }
-            }
-        }
-
 
         private IEnumerator SlideFlowValue(float targetFlow) {
             float startValue = flowSlider.value;
@@ -168,57 +258,6 @@ namespace UI {
             }
         }
 
-        private IEnumerator FlashHearts(List<GameObject> hearts) {
-            Color originalColor = Color.white;
-            Color flashColor = Color.red;
-
-            foreach (GameObject heart in hearts) {
-                Image heartImage = heart.GetComponent<Image>();
-                if (heartImage != null) {
-                    heartImage.color = flashColor;
-                }
-            }
-
-            yield return new WaitForSeconds(0.1f); // Short flash duration
-
-            foreach (GameObject heart in hearts) {
-                ;
-                Image heartImage = heart.GetComponent<Image>();
-                if (heartImage != null) {
-                    heartImage.color = originalColor;
-                }
-            }
-        }
-
-        private void HandleLowHealthEffect(int currentHealth) {
-            float targetAlpha = currentHealth <= 2 ? 0.1f : 0f;
-
-            if (lowHealthCoroutine != null) {
-                StopCoroutine(lowHealthCoroutine);
-            }
-
-            lowHealthCoroutine = StartCoroutine(FadeLowHealthEffect(targetAlpha));
-        }
-
-        private IEnumerator FadeLowHealthEffect(float targetAlpha) {
-            float startAlpha = lowHealthEffect.color.a;
-            float duration = 0.5f;
-            float timeElapsed = 0f;
-            var color = lowHealthEffect.color;
-
-            while (timeElapsed < duration) {
-                float newAlpha = Mathf.Lerp(startAlpha, targetAlpha, timeElapsed / duration);
-                color.a = newAlpha;
-                lowHealthEffect.color = color;
-                timeElapsed += Time.deltaTime;
-                yield return null;
-            }
-
-            // Ensure exact target alpha at the end
-            color.a = targetAlpha;
-            lowHealthEffect.color = color;
-        }
-
         private float EaseOutQuad(float t) {
             return -t * (t - 2f);
         }
@@ -229,30 +268,6 @@ namespace UI {
                 _p = playerObj.GetComponent<Player>();
             } else {
                 Debug.LogWarning("HUDManager: No GameObject with tag 'Player' found!");
-            }
-        }
-
-        private IEnumerator PulseHearts() {
-            float duration = 1.5f; // Time for one full cycle
-            float elapsedTime = 0f;
-
-            while (true) {
-                float alpha = 0.6f + 0.4f * Mathf.Sin((elapsedTime / duration) * 2f * Mathf.PI);
-                SetHeartAlpha(alpha);
-
-                elapsedTime += Time.deltaTime;
-                yield return null;
-            }
-        }
-
-        private void SetHeartAlpha(float alpha) {
-            foreach (Transform child in healthContainer) {
-                Image heartImage = child.GetComponent<Image>();
-                if (heartImage != null) {
-                    Color color = heartImage.color;
-                    color.a = alpha;
-                    heartImage.color = color;
-                }
             }
         }
     }

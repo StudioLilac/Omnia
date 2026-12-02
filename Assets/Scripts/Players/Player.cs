@@ -29,7 +29,6 @@ namespace Players {
         public LayerMask GroundedMask => ground | semisolid | destructable;
         [SerializeField] internal BoxCollider2D[] checks;
 
-        // Health is an integer. 1=HP = half a heart, meaning a full heart is 2HP.
         [SerializeField] internal int maximumHealth;
         [SerializeField] internal float maximumFlow;
 
@@ -184,6 +183,7 @@ namespace Players {
         public static event Action<int> OnHealthChanged;
         public static event Action<int> OnWeaponChanged;
         public static event Action<float> OnSkillCooldownUpdated;
+        public static event Action<Player, int> OnDamage; // Similar to Enemy, should be reserved for UI behaviour
 
         public static event Action<float, Enemy> OnEnemyHit;
 
@@ -305,6 +305,7 @@ namespace Players {
 
             combatTimer.Start();
             CurrentHealth -= (int)damage;
+            OnDamage?.Invoke(this, (int)damage);
             currentHurtInvulnerability = hurtInvulnerabilityTime;
             if (!knockbackImmune) {
                 UseExternalVelocity(velocity, lockout);

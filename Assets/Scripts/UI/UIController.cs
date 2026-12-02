@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 
 using Enemies;
+using Players;
 using UnityEngine;
 
 namespace UI {
@@ -10,10 +11,12 @@ namespace UI {
         /**
             0: EnemyUI,
             1: DamageMarker,
+            2: PlayerDamageMarker,
          */
         private enum UiPrefabs {
             EnemyUI = 0,
-            DamageMarker = 1
+            DamageMarker = 1,
+            PlayerDamageMarker = 2
         }
         [SerializeField] internal GameObject[] prefabs;
         [SerializeField] internal Canvas canvas;
@@ -33,6 +36,7 @@ namespace UI {
             Enemy.Damage += OnEnemyDamage;
             Enemy.Death += OnEnemyDeath;
             Unity.Cinemachine.CinemachineCore.CameraUpdatedEvent.AddListener(OnCameraUpdate);
+            Player.OnDamage += OnPlayerDamage;
         }
 
         public void OnDisable() {
@@ -40,6 +44,7 @@ namespace UI {
             Enemy.Damage -= OnEnemyDamage;
             Enemy.Death -= OnEnemyDeath;
             Unity.Cinemachine.CinemachineCore.CameraUpdatedEvent.RemoveListener(OnCameraUpdate);
+            Player.OnDamage -= OnPlayerDamage;
         }
 
         private void OnCameraUpdate(Unity.Cinemachine.CinemachineBrain it) {
@@ -64,6 +69,13 @@ namespace UI {
             var ui = prefabs[(int) UiPrefabs.EnemyUI];
             var prefab = Instantiate(ui, canvas.transform).GetComponent<EnemyUI>()!.Of(enemy);
             enemies[enemy] = prefab;
+        }
+
+        private void OnPlayerDamage(Player player, int damage) {
+            var marker = Instantiate(prefabs[(int)
+                UiPrefabs.PlayerDamageMarker]).GetComponent<DamageMarker>();
+            if (damage == 0) return;
+            marker.Initialize(player.hitbox.bounds.center, damage, crit: false);
         }
     }
 }

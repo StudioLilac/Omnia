@@ -48,6 +48,7 @@ MonoBehaviour:
   prefabs:
   - {fileID: 487545388327062563, guid: e884e4f1d4961491aaa57945428f759b, type: 3}
   - {fileID: 8654011918668383699, guid: d7ad28660305d9a438e4fc6f01578041, type: 3}
+  - {fileID: 3182284192828639102, guid: cfc9a82c33c7c463698e675ee86d37ff, type: 3}
   canvas: {fileID: 3085594495489007261}
 --- !u!1 &7659890722717466098
 GameObject:
