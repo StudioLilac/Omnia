@@ -3790,7 +3790,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   harpoonDescription: Hold Fire to charge for up to 1 second. Release to shoot. Press Fire again once the harpoon lands to retract it.
-  harpoonSkill: 'Skill: Pulls Jamie to an embedded harpoon.'
+  harpoonSkill: 'Skill: Pulls Jamie to a harpoon embedded in a platform. Equip Anchor to also pull to solid ground.'
   harpoonIntro: 'Intro Skill: Instantly retrieves all harpoons and staggers enemies that were impaled.'
   shotgunDescription: 'The Shotgun fires bursts of scrap in a wide cone, dealing heavy damage at close range. Pellets deal less damage the further they travel. Ammo is restored over time. '
   shotgunSkill: 'Skill: Instantly fire a shot downwards, dealing damage underneath Jamie and boosting her upwards.'

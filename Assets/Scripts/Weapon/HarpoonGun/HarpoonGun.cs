@@ -44,18 +44,19 @@ public class HarpoonGun : WeaponClass
     private ChargeState chargeState;
     private double chargeStartedAt;
     private float releasedChargeProgress;
-    private bool fullChargeShakeStarted;
-    private double shakeStartedAt;
+    private SpriteRenderer gunSprite;
     private Quaternion gunRestRotation;
     private MaterialPropertyBlock gaugeProperties;
 
     private float ChargeSeconds => (float)(Time.timeAsDouble - chargeStartedAt);
+    private float FullChargeDuration => Mathf.Max(chargeDuration, minimumChargeDuration);
+    private bool IsSelected => playerComponent.weapons[playerComponent.selectedWeapon] == this;
 
-    internal Vector3 RopeOrigin => playerComponent.weapons[playerComponent.selectedWeapon] == this
-        ? barrelPosition.transform.position : transform.position;
+    internal Vector3 RopeOrigin => IsSelected ? barrelPosition.transform.position : transform.position;
 
     private void Awake()
     {
+        gunSprite = gunGraphics.GetComponent<SpriteRenderer>();
         gunRestRotation = gunGraphics.localRotation;
     }
 
@@ -64,40 +65,42 @@ public class HarpoonGun : WeaponClass
         harpoonSpear = Instantiate(harpoonSpearPrefab, transform.position, transform.rotation)
             .GetComponent<HarpoonSpear>();
         harpoonSpear.gameObject.SetActive(false);
-        harpoonSpear.InitializeRope(ropeMaterial);
         base.Start();
+        harpoonSpear.Initialize(this, playerComponent, ropeMaterial);
     }
 
     internal override void UpdateAttackInput(bool pressed, bool held, bool isRolling)
     {
-        if (chargeState == ChargeState.Retracted) {
-            if (held) BeginCharging();
-            else chargeState = ChargeState.Idle;
-        } else if (chargeState == ChargeState.Charging && !held) {
-            float chargeSeconds = ChargeSeconds;
-            if (chargeSeconds >= minimumChargeDuration || Mathf.Approximately(chargeSeconds, minimumChargeDuration)) {
-                releasedChargeProgress = GetChargeProgress(chargeSeconds);
-                chargeState = ChargeState.Released;
+        switch (chargeState) {
+            case ChargeState.Retracted:
+                if (held) BeginCharging();
+                else chargeState = ChargeState.Idle;
+                return;
+
+            case ChargeState.Charging:
+                if (held) return;
                 HideChargePreview();
-            } else {
-                StopCharging();
-            }
+
+                float seconds = ChargeSeconds;
+                if (seconds < minimumChargeDuration && !Mathf.Approximately(seconds, minimumChargeDuration)) {
+                    chargeState = ChargeState.Idle;
+                    return;
+                }
+                releasedChargeProgress = GetChargeProgress(seconds);
+                chargeState = ChargeState.Released;
+                break;
+
+            case ChargeState.Idle:
+                if (!pressed || isRolling) return;
+                if (harpoonSpear.gameObject.activeSelf) Attack();
+                else if (held && CurrentAmmo > 0) BeginCharging();
+                return;
         }
 
+        // Store the release until the player can fire again after a roll.
         if (isRolling) return;
-
-        if (pressed && chargeState == ChargeState.Idle) {
-            if (harpoonSpear.gameObject.activeSelf) {
-                Attack();
-            } else if (held && CurrentAmmo > 0) {
-                BeginCharging();
-            }
-        }
-
-        if (chargeState == ChargeState.Released) {
-            Attack();
-            StopCharging();
-        }
+        Attack();
+        chargeState = ChargeState.Idle;
     }
 
     private void BeginCharging()
@@ -109,21 +112,17 @@ public class HarpoonGun : WeaponClass
 
     private float GetChargeProgress(float chargeSeconds)
     {
-        float duration = Mathf.Max(chargeDuration, minimumChargeDuration);
-        return chargeSeconds >= duration || Mathf.Approximately(chargeSeconds, duration)
-            ? 1f : Mathf.Clamp01(chargeSeconds / duration);
+        float duration = FullChargeDuration;
+        return chargeSeconds >= duration || Mathf.Approximately(chargeSeconds, duration) ? 1f : chargeSeconds / duration;
     }
 
-    internal override void CancelAttackInput() => StopCharging();
+    internal override void CancelAttackInput()
+    {
+        if (chargeState == ChargeState.Charging) HideChargePreview();
+        chargeState = ChargeState.Idle;
+    }
 
     private void OnDisable() => CancelAttackInput();
-
-    private void StopCharging()
-    {
-        chargeState = ChargeState.Idle;
-        fullChargeShakeStarted = false;
-        HideChargePreview();
-    }
 
     private void HideChargePreview()
     {
@@ -143,27 +142,20 @@ public class HarpoonGun : WeaponClass
 
         if (CurrentAmmo <= 0 || chargeState != ChargeState.Released) return;
 
-        float chargeProgress = releasedChargeProgress;
-        bool isFullyCharged = chargeProgress >= 1f;
-
-        float damageBonus = damageBonusByCharge.Evaluate(chargeProgress);
         HandleWeaponRotation();
         Transform barrel = barrelPosition.transform;
         Vector2 direction = barrel.right;
-        harpoonSpear.Fire(this, direction * GetLaunchSpeed(chargeProgress), GetFlightGravityScale(direction),
-            damageBonus, isFullyCharged);
+        float speed = Mathf.Lerp(minLaunchSpeed, maxLaunchSpeed, releasedChargeProgress);
+        harpoonSpear.Fire(direction * speed, GetFlightGravityScale(direction),
+            damageBonusByCharge.Evaluate(releasedChargeProgress), releasedChargeProgress >= 1f);
         CurrentAmmo--;
         Instantiate(muzzleFlash, barrel.position, barrel.rotation);
     }
 
     public override bool UseSkill()
     {
-        if (!harpoonSpear.gameObject.activeSelf || harpoonSpear.IsReturning) return false;
-        Transform target = harpoonSpear.PullTo ??
-            (harpoonSpear.IsLanded ? harpoonSpear.transform : null);
-
-        if (target == null) return false;
-        playerComponent.UsePull(target);
+        if (!harpoonSpear.gameObject.activeSelf || !harpoonSpear.CanPullTo) return false;
+        playerComponent.UsePull(harpoonSpear.transform);
 
         AudioManager.Instance.PlaySFX(AudioTracks.HarpoonRetract);
         return true;
@@ -193,62 +185,36 @@ public class HarpoonGun : WeaponClass
     {
         if (chargeState != ChargeState.Charging) return;
 
-        float chargeProgress = GetChargeProgress(ChargeSeconds);
-        float pressureBounce = chargeProgress >= 1f ? UpdateFullChargeFeedback() : 0f;
+        float seconds = ChargeSeconds;
+        float chargeProgress = GetChargeProgress(seconds);
+        float phase = Mathf.Max(0f, seconds - FullChargeDuration) * fullChargeShakeFrequency * (2f * Mathf.PI);
+        gunGraphics.localRotation = gunRestRotation * Quaternion.Euler(0f, 0f, Mathf.Sin(phase) * fullChargeShakeAngle);
         if (pressureGauge == null) return;
 
         Vector3 gaugePosition = playerComponent.Center + Vector3.up * gaugeHeightAboveCenter;
         pressureGauge.transform.SetPositionAndRotation(gaugePosition, Quaternion.identity);
         gaugeProperties ??= new MaterialPropertyBlock();
-        gaugeProperties.SetFloat(GaugeCharge, chargeProgress + pressureBounce);
+        gaugeProperties.SetFloat(GaugeCharge, chargeProgress + Mathf.Sin(phase * 0.5f) * gaugePressureBounce);
         pressureGauge.SetPropertyBlock(gaugeProperties);
     }
-
-    private float GetLaunchSpeed(float chargeProgress) => Mathf.Lerp(minLaunchSpeed, maxLaunchSpeed, chargeProgress);
 
     private float GetFlightGravityScale(Vector2 direction)
     {
         float angleFromDown = Vector2.Angle(direction, Vector2.down);
-        if (angleFromDown <= noGravityAngleFromDown || Mathf.Approximately(angleFromDown, noGravityAngleFromDown)) return 0f;
-        if (angleFromDown >= fullGravityAngleFromDown) return harpoonSpearGravityScale;
         float blend = Mathf.InverseLerp(noGravityAngleFromDown, fullGravityAngleFromDown, angleFromDown);
         return Mathf.SmoothStep(0f, harpoonSpearGravityScale, blend);
     }
 
-    private float UpdateFullChargeFeedback()
-    {
-        if (!fullChargeShakeStarted) {
-            fullChargeShakeStarted = true;
-            shakeStartedAt = Time.timeAsDouble;
-        }
-
-        double cycles = (Time.timeAsDouble - shakeStartedAt) * fullChargeShakeFrequency % 2.0;
-        float gunPhase = (float)cycles * (2f * Mathf.PI);
-        float gunAngle = Mathf.Sin(gunPhase) * fullChargeShakeAngle;
-        gunGraphics.localRotation = gunRestRotation * Quaternion.Euler(0f, 0f, gunAngle);
-
-        float needlePhase = gunPhase * 0.5f;
-        return Mathf.Sin(needlePhase) * gaugePressureBounce;
-    }
-
-    public void SpearCollected(HarpoonSpear spear, bool wasReturning) {
-        if (spear != harpoonSpear) return;
-
+    internal void SpearCollected(bool wasReturning) {
         harpoonSpear.gameObject.SetActive(false);
         CurrentAmmo++;
-        if (wasReturning && playerComponent.weapons[playerComponent.selectedWeapon] == this)
-            chargeState = ChargeState.Retracted;
+        if (wasReturning && IsSelected) chargeState = ChargeState.Retracted;
     }
 
     private void HandleWeaponRotation() {
         Vector2 facing = playerComponent.facing;
         float angle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(new Vector3(0, 0, angle));
-        SpriteRenderer[] children = gunGraphics.GetComponentsInChildren<SpriteRenderer>();
-        bool shouldFlip = angle > 90 || angle < -90;
-        foreach (SpriteRenderer sr in children)
-        {
-            sr.flipY = shouldFlip;
-        }
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        gunSprite.flipY = angle > 90 || angle < -90;
     }
 }

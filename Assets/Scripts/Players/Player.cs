@@ -370,6 +370,7 @@ namespace Players {
             return behaviour is Roll;
         }
 
+        // Called by Behaviour.Roll to handle the cooldown timer
         internal void OnRoll(bool isAirRoll) {
             if (isAirRoll) {
                 AirRollsRemaining = Mathf.Max(0, AirRollsRemaining - 1);
@@ -379,10 +380,7 @@ namespace Players {
         }
 
         private void DoAttack() {
-            if (ControlsLocked) {
-                CancelAttackInput();
-                return;
-            }
+            if (ControlsLocked) return;
 
             bool isRolling = IsRolling();
             bool pressed = fire;

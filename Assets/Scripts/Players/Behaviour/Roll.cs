@@ -5,12 +5,9 @@ namespace Players.Behaviour {
         private readonly Player self;
         private readonly bool isAirRoll;
         private readonly bool isDirectionRight;
-        private bool isRollingBack;
         private float t;
         private Vector2 originalColliderSize;
         private Vector2 originalColliderOffset;
-
-        private float RollVelocityX => isDirectionRight ? self.rollSpeed : -self.rollSpeed;
 
         public Roll(Player self, bool isAirRoll, bool isDirectionRight) {
             this.self = self;
@@ -26,7 +23,7 @@ namespace Players.Behaviour {
             originalColliderOffset = self.hitbox.offset;
             ShrinkCollider();
             var verticalVelocity = isAirRoll ? self.airRollBoost : self.rb.linearVelocity.y;
-            self.rb.linearVelocity = new Vector2(RollVelocityX, verticalVelocity);
+            self.rb.linearVelocity = new Vector2(self.rollSpeed * (isDirectionRight ? 1f : -1f), verticalVelocity);
             self.OnRoll(isAirRoll);
         }
 
@@ -40,16 +37,8 @@ namespace Players.Behaviour {
 
         public void OnUpdate() {
             t -= Time.deltaTime;
-            var blockedAhead = !isRollingBack && IsBlockedAtRollHeight();
-            if (t > 0 && !blockedAhead) return;
-            if (!HasStandingClearance()) {
-                if (blockedAhead) {
-                    isRollingBack = true;
-                    t = 0f;
-                    self.rb.linearVelocityX = -RollVelocityX;
-                }
-                return;
-            }
+            if (t > 0 && !IsBlockedAtRollHeight()) return;
+            if (!HasStandingClearance()) return;
 
             self.UseBehaviour(Slide.If(self) ?? Fall.If(self) ?? Jump.If(self) ?? Move.If(self) ?? Idle.If(self));
         }
