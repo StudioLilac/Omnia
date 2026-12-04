@@ -135,10 +135,10 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  gaugeHeightAboveCenter: 1.125
-  fullChargeShakeFrequency: 13
+  gaugeHeightAboveCenter: 0.8
+  fullChargeShakeFrequency: 10
   fullChargeShakeAngle: 2
-  gaugePressureBounce: 0.05
+  gaugePressureBounce: 0.03
   noGravityAngleFromDown: 15
   fullGravityAngleFromDown: 25
   harpoonSpearPrefab: {fileID: 3775420795739930932, guid: 3287e05fa4feefa43b2d14e7d0d7e6de, type: 3}

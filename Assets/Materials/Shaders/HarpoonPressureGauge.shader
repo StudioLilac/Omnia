@@ -31,6 +31,7 @@ Shader "Omnia/Harpoon Pressure Gauge"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            float4 _MainTex_TexelSize;
 
             CBUFFER_START(UnityPerMaterial)
                 float _Charge;
@@ -47,7 +48,6 @@ Shader "Omnia/Harpoon Pressure Gauge"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
-                float2 dialPoint : TEXCOORD1;
             };
 
             Varyings Vert(Attributes input)
@@ -55,27 +55,48 @@ Shader "Omnia/Harpoon Pressure Gauge"
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(input.positionOS);
                 output.uv = input.uv;
-                // Match the 32 PPU import setting on PressureGauge.png.
-                output.dialPoint = input.positionOS.xy * 32.0;
+
+                if (unity_OrthoParams.w > 0.5)
+                {
+                    const float texelWorldSize = 1.0 / 32.0;
+                    float2 halfScreenSize = GetScaledScreenParams().xy * 0.5;
+                    float4 centerCS = TransformObjectToHClip(float3(0.0, 0.0, 0.0));
+                    float4 nextTexelCS = TransformObjectToHClip(float3(texelWorldSize, texelWorldSize, 0.0));
+                    float2 centerNDC = centerCS.xy / centerCS.w;
+                    float2 texelSize = abs(nextTexelCS.xy / nextTexelCS.w - centerNDC) * halfScreenSize;
+                    float pixelsPerTexel = max(1.0, round(texelSize.y));
+
+                    // Snap the dial's outer edge so each texel covers a whole block of screen pixels.
+                    float2 halfDialSize = _MainTex_TexelSize.zw * (pixelsPerTexel * 0.5);
+                    float2 center = (centerNDC + 1.0) * halfScreenSize;
+                    float2 snappedCenter = round(center - halfDialSize) + halfDialSize;
+                    float2 vertexOffset = (output.positionCS.xy / output.positionCS.w - centerNDC) * halfScreenSize;
+                    float2 screenPosition = snappedCenter + vertexOffset * (pixelsPerTexel / max(texelSize, 0.0001));
+                    output.positionCS.xy = (screenPosition / halfScreenSize - 1.0) * output.positionCS.w;
+                }
+
                 return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
-                const float startAngle = 225.0 * PI / 180.0;
+                const float startAngle = atan2(-4.0, -3.0); // First lower-left tick at texel (-3, -4).
+                const float endAngle = -0.25 * PI - TWO_PI;
                 const float faceRadius = 5.5;
                 const float needleHalfWidth = 0.5;
 
-                half4 face = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
-                // A centered, odd-sized sprite has its texel centers at integer offsets.
-                float2 offset = floor(input.dialPoint + 0.5);
+                float2 texelCenter = floor(input.uv * _MainTex_TexelSize.zw) + 0.5;
+                half4 face = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, texelCenter * _MainTex_TexelSize.xy);
+                float2 offset = texelCenter - _MainTex_TexelSize.zw * 0.5;
 
-                // A 270-degree clockwise sweep puts full charge at the lower-right mark.
-                float sweep = _Charge * 0.75;
+                // Sweep clockwise from the first lower-left tick to the lower-right mark.
+                float sweep = _Charge * ((startAngle - endAngle) / TWO_PI);
                 float turn = all(offset == 0.0) ? 0.0 : frac((startAngle - atan2(offset.y, offset.x)) / TWO_PI);
                 float insideFace = step(length(offset), faceRadius);
-                float fill = step(turn, sweep) * step(0.0001, sweep) * insideFace;
-                face.rgb = lerp(face.rgb, _NeedleColor.rgb, fill * 0.5);
+                // Mask out the dark-blue linework using its stronger blue channel.
+                float fillableFace = step(face.b * 0.75, face.g);
+                float fill = step(turn, sweep) * step(0.0001, sweep) * insideFace * fillableFace;
+                face.rgb = lerp(face.rgb, _NeedleColor.rgb, fill * 0.4);
 
                 float angle = startAngle - sweep * TWO_PI;
                 float2 direction = float2(cos(angle), sin(angle));
