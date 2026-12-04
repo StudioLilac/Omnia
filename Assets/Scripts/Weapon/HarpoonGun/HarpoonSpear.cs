@@ -28,7 +28,6 @@ public class HarpoonSpear : MonoBehaviour {
     private int terrainLayers;
     private float tipReach;
     private bool dropped;
-    private bool landedOnSemisolid;
     private bool collectable;
     private HarpoonGun gun;
     private float shotDamageBonus;
@@ -43,7 +42,7 @@ public class HarpoonSpear : MonoBehaviour {
     public bool IsCollectable => collectable;
     public bool IsLanded => dropped;
     public bool IsReturning => playerAbsorb;
-    internal bool CanPullTo => dropped && !playerAbsorb && (landedOnSemisolid || CanPullToGround);
+    internal bool CanPullTo => IsLanded && !IsReturning;
 
     public static bool CanPullToGround;
 
@@ -242,7 +241,6 @@ public class HarpoonSpear : MonoBehaviour {
         Rigidbody2D.linearVelocity = Vector2.zero;
         Rigidbody2D.freezeRotation = true;
         dropped = true;
-        landedOnSemisolid = (semisolidLayer & (1 << terrain.gameObject.layer)) != 0;
 
         AttachToRigidBody(terrain.attachedRigidbody);
         KillSkeweredEnemies();

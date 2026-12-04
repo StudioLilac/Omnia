@@ -39,6 +39,7 @@ public class HarpoonGun : WeaponClass
     private enum ChargeState { Idle, Retracted, Charging, Released }
 
     private static readonly int GaugeCharge = Shader.PropertyToID("_Charge");
+    private static readonly int GaugeNeedleColor = Shader.PropertyToID("_NeedleColor");
 
     private HarpoonSpear harpoonSpear;
     private ChargeState chargeState;
@@ -82,7 +83,7 @@ public class HarpoonGun : WeaponClass
                 HideChargePreview();
 
                 float seconds = ChargeSeconds;
-                if (seconds < minimumChargeDuration && !Mathf.Approximately(seconds, minimumChargeDuration)) {
+                if (!CanReleaseCharge(seconds)) {
                     chargeState = ChargeState.Idle;
                     return;
                 }
@@ -114,6 +115,18 @@ public class HarpoonGun : WeaponClass
     {
         float duration = FullChargeDuration;
         return chargeSeconds >= duration || Mathf.Approximately(chargeSeconds, duration) ? 1f : chargeSeconds / duration;
+    }
+
+    private bool CanReleaseCharge(float chargeSeconds) =>
+        chargeSeconds >= minimumChargeDuration || Mathf.Approximately(chargeSeconds, minimumChargeDuration);
+
+    private Color GetNeedleColor(float chargeSeconds, float chargeProgress)
+    {
+        if (!CanReleaseCharge(chargeSeconds)) return Color.green;
+        if (chargeProgress >= 1f) return Color.red;
+
+        float strongShotTime = Mathf.Lerp(minimumChargeDuration, FullChargeDuration, 0.5f);
+        return chargeSeconds < strongShotTime ? Color.yellow : new Color(1f, 0.5f, 0f);
     }
 
     internal override void CancelAttackInput()
@@ -195,6 +208,7 @@ public class HarpoonGun : WeaponClass
         pressureGauge.transform.SetPositionAndRotation(gaugePosition, Quaternion.identity);
         gaugeProperties ??= new MaterialPropertyBlock();
         gaugeProperties.SetFloat(GaugeCharge, chargeProgress + Mathf.Sin(phase * 0.5f) * gaugePressureBounce);
+        gaugeProperties.SetColor(GaugeNeedleColor, GetNeedleColor(seconds, chargeProgress));
         pressureGauge.SetPropertyBlock(gaugeProperties);
     }
 

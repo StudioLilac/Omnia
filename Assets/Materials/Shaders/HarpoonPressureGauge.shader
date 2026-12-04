@@ -4,6 +4,7 @@ Shader "Omnia/Harpoon Pressure Gauge"
     {
         [PerRendererData] _MainTex ("Gauge Face", 2D) = "white" {}
         _Charge ("Charge", Range(0, 1.1)) = 0
+        _NeedleColor ("Needle Color", Color) = (0, 1, 0, 1)
     }
 
     SubShader
@@ -33,6 +34,7 @@ Shader "Omnia/Harpoon Pressure Gauge"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Charge;
+                half4 _NeedleColor;
             CBUFFER_END
 
             struct Attributes
@@ -63,7 +65,6 @@ Shader "Omnia/Harpoon Pressure Gauge"
                 const float startAngle = 225.0 * PI / 180.0;
                 const float faceRadius = 5.5;
                 const float needleHalfWidth = 0.5;
-                const half3 red = half3(1.0, 0.0, 0.0);
 
                 half4 face = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 // A centered, odd-sized sprite has its texel centers at integer offsets.
@@ -74,14 +75,14 @@ Shader "Omnia/Harpoon Pressure Gauge"
                 float turn = all(offset == 0.0) ? 0.0 : frac((startAngle - atan2(offset.y, offset.x)) / TWO_PI);
                 float insideFace = step(length(offset), faceRadius);
                 float fill = step(turn, sweep) * step(0.0001, sweep) * insideFace;
-                face.rgb = lerp(face.rgb, red, fill * 0.5);
+                face.rgb = lerp(face.rgb, _NeedleColor.rgb, fill * 0.5);
 
                 float angle = startAngle - sweep * TWO_PI;
                 float2 direction = float2(cos(angle), sin(angle));
                 float alongNeedle = clamp(dot(offset, direction), 0.0, faceRadius);
                 float needleDistance = length(offset - direction * alongNeedle);
                 float needle = step(needleDistance, needleHalfWidth);
-                face.rgb = lerp(face.rgb, red, needle);
+                face.rgb = lerp(face.rgb, _NeedleColor.rgb, needle);
 
                 return face;
             }

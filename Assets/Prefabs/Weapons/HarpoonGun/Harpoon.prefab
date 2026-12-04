@@ -144,6 +144,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3795256008657317334}
   - component: {fileID: 948576871012579654}
+  - component: {fileID: 999170787221565976}
   m_Layer: 0
   m_Name: Graphics
   m_TagString: Untagged
@@ -226,3 +227,18 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &999170787221565976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7964888955147024884}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 076c5623f5c64e759d8039512f80821d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Omnia.Rendering.PixelOutliner
+  outlineMaterial: {fileID: 0}
+  outlineStrength: 1
+  outlineColor: {r: 0, g: 0, b: 0, a: 1}
