@@ -135,7 +135,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  gaugeHeightAboveCenter: 1.25
+  gaugeHeightAboveCenter: 1.125
   fullChargeShakeFrequency: 13
   fullChargeShakeAngle: 2
   gaugePressureBounce: 0.05

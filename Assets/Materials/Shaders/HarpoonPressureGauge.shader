@@ -53,8 +53,8 @@ Shader "Omnia/Harpoon Pressure Gauge"
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(input.positionOS);
                 output.uv = input.uv;
-                // The centered sprite is imported at 20 pixels per unit.
-                output.dialPoint = input.positionOS.xy * 20.0;
+                // Match the 32 PPU import setting on PressureGauge.png.
+                output.dialPoint = input.positionOS.xy * 32.0;
                 return output;
             }
 
@@ -62,17 +62,17 @@ Shader "Omnia/Harpoon Pressure Gauge"
             {
                 const float startAngle = 225.0 * PI / 180.0;
                 const float faceRadius = 5.5;
-                const float needleHalfWidth = 0.48;
+                const float needleHalfWidth = 0.5;
                 const half3 red = half3(1.0, 0.0, 0.0);
 
                 half4 face = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
-                float2 offset = input.dialPoint;
-                float edgeWidth = max(fwidth(offset.x), fwidth(offset.y)) * 0.5;
+                // A centered, odd-sized sprite has its texel centers at integer offsets.
+                float2 offset = floor(input.dialPoint + 0.5);
 
                 // A 270-degree clockwise sweep puts full charge at the lower-right mark.
                 float sweep = _Charge * 0.75;
-                float turn = frac((startAngle - atan2(offset.y, offset.x)) / TWO_PI);
-                float insideFace = 1.0 - smoothstep(faceRadius - edgeWidth, faceRadius + edgeWidth, length(offset));
+                float turn = all(offset == 0.0) ? 0.0 : frac((startAngle - atan2(offset.y, offset.x)) / TWO_PI);
+                float insideFace = step(length(offset), faceRadius);
                 float fill = step(turn, sweep) * step(0.0001, sweep) * insideFace;
                 face.rgb = lerp(face.rgb, red, fill * 0.5);
 
@@ -80,7 +80,7 @@ Shader "Omnia/Harpoon Pressure Gauge"
                 float2 direction = float2(cos(angle), sin(angle));
                 float alongNeedle = clamp(dot(offset, direction), 0.0, faceRadius);
                 float needleDistance = length(offset - direction * alongNeedle);
-                float needle = 1.0 - smoothstep(needleHalfWidth - edgeWidth, needleHalfWidth + edgeWidth, needleDistance);
+                float needle = step(needleDistance, needleHalfWidth);
                 face.rgb = lerp(face.rgb, red, needle);
 
                 return face;
