@@ -96,6 +96,8 @@ namespace Players {
         [SerializeField] internal bool inCombat;
         [SerializeField] internal Vector2 slide;
 
+        internal bool fireHeld;
+
         [SerializeField] internal string debugBehaviour;
         [SerializeField] internal Transform debugPullToTargetTransform;
 
@@ -364,8 +366,8 @@ namespace Players {
             return Math.Abs(rb.linearVelocity.x) > moveSpeed && Math.Sign(rb.linearVelocity.x) == Math.Sign(moving.x);
         }
 
-        internal bool IsAttackEnabled() {
-            return behaviour is not Roll;
+        internal bool IsRolling() {
+            return behaviour is Roll;
         }
 
         // Called by Behaviour.Roll to handle the cooldown timer
@@ -378,9 +380,18 @@ namespace Players {
         }
 
         private void DoAttack() {
-            if (!fire || !IsAttackEnabled()) return;
+            if (ControlsLocked) return;
+
+            bool isRolling = IsRolling();
+            bool pressed = fire;
+            if (!isRolling) fire = false;
+            weapons[selectedWeapon].UpdateAttackInput(pressed, fireHeld, isRolling);
+        }
+
+        internal void CancelAttackInput() {
             fire = false;
-            weapons[selectedWeapon].Attack();
+            fireHeld = false;
+            weapons[selectedWeapon]?.CancelAttackInput();
         }
 
         private void DoSkill() {
@@ -389,7 +400,7 @@ namespace Players {
                 return;
             }
 
-            if (!skill) return;
+            if (!skill || IsRolling()) return;
             skill = false;
             if (weapons[selectedWeapon].UseSkill()) {
                 skillCooldownTimer.Start();
@@ -398,7 +409,7 @@ namespace Players {
         }
 
         private void DoIntroSkill() {
-            if (!intro || introCooldownTimer.IsRunning) return;
+            if (!intro || introCooldownTimer.IsRunning || IsRolling()) return;
             intro = false;
             introCooldownTimer.Start();
             if (selectedWeapon == 0) {
@@ -412,6 +423,7 @@ namespace Players {
         public void DoSwap(int targetWeapon) {
             if (!hasShotgun) return;
             if (selectedWeapon != targetWeapon) {
+                weapons[selectedWeapon].CancelAttackInput();
                 weapons[selectedWeapon].SetSpriteActive(false);
 
                 selectedWeapon = targetWeapon;
