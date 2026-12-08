@@ -98,3 +98,11 @@ public class TestScene : LevelData {
     public override LevelData NextLevel => Get<Title>();
     public override LevelData PrevLevel => Get<Title>();
 }
+
+public class GunflowerDemo : LevelData {
+    public override string PlainName => "Gunflower Demo";
+    public override string SceneName => "GunflowerDemo";
+    public override LevelType Type => LevelType.Other;
+    public override LevelData NextLevel => Get<GunflowerDemo>();
+    public override LevelData PrevLevel => Get<GunflowerDemo>();
+}
