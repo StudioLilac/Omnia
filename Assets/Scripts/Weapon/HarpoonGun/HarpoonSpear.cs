@@ -99,15 +99,14 @@ public class HarpoonSpear : MonoBehaviour {
 
         Rigidbody2D.gravityScale = gravityScale;
         Rigidbody2D.linearVelocity = launchVelocity;
-        // A shot activated during FixedUpdate may enter physics before its own first FixedUpdate.
-        if (Time.inFixedTimeStep) SweepTerrain(gun.transform.position);
+        if (Time.inFixedTimeStep) HighSpeedSpearCollisionDetection(gun.transform.position);
     }
 
     private void FixedUpdate() {
-        if (!dropped && !playerAbsorb) SweepTerrain(Rigidbody2D.position);
+        if (!dropped && !playerAbsorb) HighSpeedSpearCollisionDetection(Rigidbody2D.position);
     }
 
-    private void SweepTerrain(Vector2 position) {
+    private void HighSpeedSpearCollisionDetection(Vector2 position) {
         float step = Time.fixedDeltaTime;
         Vector2 velocity = Rigidbody2D.linearVelocity + Physics2D.gravity * (Rigidbody2D.gravityScale * step);
         velocity /= 1f + Rigidbody2D.linearDamping * step;
@@ -116,26 +115,12 @@ public class HarpoonSpear : MonoBehaviour {
         if (direction == Vector2.zero) return;
 
         Rigidbody2D.rotation = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
-        // Include the tip so a fast shot embeds at the surface before it crosses it.
         float travel = velocity.magnitude * step;
         RaycastHit2D hit = flightScene.Raycast(position, direction, travel + tipReach, terrainLayers);
         if (!hit) return;
 
         Rigidbody2D.position = position + direction * Mathf.Max(0f, hit.distance - tipReach);
         LandOnTerrain(hit.collider);
-    }
-
-    public void PullEnemy() {
-        if (taggedEnemies.Count == 0) {
-            return;
-        }
-
-        Vector2 difference = (player.Center - transform.position).normalized;
-        foreach (var enemy in taggedEnemies.ToArray()) {
-            enemy.GetComponent<Rigidbody2D>().AddForce(difference * gun.pullPower);
-            DoDamage(enemy);
-        }
-        AudioManager.Instance.PlaySFX(AudioTracks.HarpoonRetract);
     }
 
     public void ReturnToPlayer() {

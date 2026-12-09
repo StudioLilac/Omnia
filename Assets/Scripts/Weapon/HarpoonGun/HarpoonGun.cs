@@ -8,7 +8,6 @@ public class HarpoonGun : WeaponClass
     [SerializeField] public float collectionRadius;
     [SerializeField] public float harpoonTimer; // seconds
     [SerializeField] public float spearReturnSpeed;
-    [SerializeField] public float pullPower;
     [SerializeField] public float stunDuration;
 
     [Header("Charge")]
@@ -16,7 +15,7 @@ public class HarpoonGun : WeaponClass
     [SerializeField] private float chargeDuration;
     [SerializeField] private float minLaunchSpeed;
     [SerializeField] private float maxLaunchSpeed;
-    [SerializeField] private AnimationCurve damageBonusByCharge;
+    [SerializeField] private float fullChargeDamageBonus;
     [SerializeField] private float gaugeHeightAboveCenter;
 
     [Header("Full Charge Feedback")]
@@ -98,7 +97,6 @@ public class HarpoonGun : WeaponClass
                 return;
         }
 
-        // Store the release until the player can fire again after a roll.
         if (isRolling) return;
         Attack();
         chargeState = ChargeState.Idle;
@@ -159,8 +157,8 @@ public class HarpoonGun : WeaponClass
         Transform barrel = barrelPosition.transform;
         Vector2 direction = barrel.right;
         float speed = Mathf.Lerp(minLaunchSpeed, maxLaunchSpeed, releasedChargeProgress);
-        harpoonSpear.Fire(direction * speed, GetFlightGravityScale(direction),
-            damageBonusByCharge.Evaluate(releasedChargeProgress), releasedChargeProgress >= 1f);
+        float damageBonus = releasedChargeProgress * releasedChargeProgress * fullChargeDamageBonus;
+        harpoonSpear.Fire(direction * speed, GetFlightGravityScale(direction), damageBonus, releasedChargeProgress >= 1f);
         CurrentAmmo--;
         Instantiate(muzzleFlash, barrel.position, barrel.rotation);
     }
@@ -176,10 +174,8 @@ public class HarpoonGun : WeaponClass
 
     public override void IntroSkill()
     {
-        // Pull all enemies
         if (harpoonSpear.gameObject.activeSelf) {
             harpoonSpear.ReturnToPlayer();
-            harpoonSpear.PullEnemy();
         }
     }
 
