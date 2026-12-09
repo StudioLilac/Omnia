@@ -16,6 +16,11 @@ namespace UI {
         }
 
         [SerializeField] private Slider healthSlider;
+        [SerializeField] private Slider healthTrailSlider;
+        [SerializeField] private float healthTrailDelay = 0.3f;
+        [SerializeField] private float healthTrailDrainSpeed = 0.9f;
+
+        private float healthTrailTimer;
 
         [SerializeField] private Slider skillCooldownSlider;
 
@@ -52,9 +57,30 @@ namespace UI {
             Player.OnSkillCooldownUpdated -= UpdateSkillCooldown;
         }
 
+        private void Update() {
+            DrainHealthTrail();
+        }
+
         private void UpdateHealth(int currentHealth) {
+            if (currentHealth < healthSlider.value) healthTrailTimer = healthTrailDelay;
+
             healthSlider.maxValue = player.maximumHealth;
+            healthTrailSlider.maxValue = player.maximumHealth;
             healthSlider.value = currentHealth;
+
+            if (currentHealth > healthTrailSlider.value) healthTrailSlider.value = currentHealth;
+        }
+
+        private void DrainHealthTrail() {
+            if (healthTrailSlider.value <= healthSlider.value) return;
+
+            if (healthTrailTimer > 0) {
+                healthTrailTimer -= Time.deltaTime;
+                return;
+            }
+
+            float drainPerSecond = healthTrailDrainSpeed * healthTrailSlider.maxValue;
+            healthTrailSlider.value = Mathf.MoveTowards(healthTrailSlider.value, healthSlider.value, drainPerSecond * Time.deltaTime);
         }
 
         private void UpdateFlow(float targetFlow) {
