@@ -1,6 +1,5 @@
 using System;
 using Omnia.Rendering;
-using Omnia.Utils;
 using Players;
 using UnityEngine;
 
@@ -9,7 +8,8 @@ namespace Enemies.Sundew {
         private SpriteOutlineManager outlineManager;
         private Collider2D hitbox;
         private Vector2 groundCheckStart;
-        private int groundMask;
+        private LayerMask groundMask;
+        private bool falling;
 
         [SerializeField] internal SpriteRenderer sprite;
         [SerializeField] internal Rigidbody2D rb;
@@ -30,6 +30,13 @@ namespace Enemies.Sundew {
             if (outlineManager != null) outlineManager.OnEntityDestroyed(this);
         }
 
+        internal void Launch(Vector2 velocity, LayerMask ground) {
+            groundMask = ground;
+            hitbox.excludeLayers |= ground;
+            rb.linearVelocity = velocity;
+            hitbox.enabled = true;
+        }
+
         public void FollowCurve(Vector2 origin, Vector2 control1, Vector2 control2, Vector2 end, float t, float duration) {
             var a = Vector2.Lerp(origin, control1, t);
             var b = Vector2.Lerp(control1, control2, t);
@@ -42,12 +49,11 @@ namespace Enemies.Sundew {
             rb.linearVelocity = 3f * (e - d) / duration;
         }
 
-        public void BeginFall(Vector2 direction, float speed, Vector2 groundCheckStart, int groundMask) {
+        public void BeginFall(Vector2 direction, float speed, Vector2 groundCheckStart) {
             this.groundCheckStart = groundCheckStart;
-            this.groundMask = groundMask;
+            falling = true;
             rb.simulated = true;
             rb.linearVelocity = direction * speed;
-            hitbox.enabled = true;
             Destroy(gameObject, time);
         }
 
@@ -56,13 +62,15 @@ namespace Enemies.Sundew {
         }
 
         public void FixedUpdate() {
-            if (!hitbox.enabled || rb.position.y > groundCheckStart.y) return;
+            if (!falling || !hitbox.enabled || rb.position.y > groundCheckStart.y) return;
             if (Physics2D.Raycast(groundCheckStart, rb.linearVelocity.normalized,
                     Vector2.Distance(groundCheckStart, rb.position) + hitbox.bounds.extents.y, groundMask)) Destroy(gameObject);
         }
 
         public void OnTriggerEnter2D(Collider2D other) {
-            if (!other.TryGetComponent<Player>(out var player)) return;
+            if (!hitbox.enabled || !other.TryGetComponent<Player>(out var player)) return;
+
+            hitbox.enabled = false;
             Destroy(gameObject);
             NotifyOnHit?.Invoke(player, this);
         }

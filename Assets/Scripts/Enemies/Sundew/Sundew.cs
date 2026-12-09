@@ -6,7 +6,6 @@ using Enemies.Common.Behaviour;
 using Omnia.State;
 using Players;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Enemies.Sundew {
     public class Sundew : Enemy {
@@ -32,7 +31,9 @@ namespace Enemies.Sundew {
         [SerializeField] internal GameObject deathExplosion;
 
         private readonly List<SundewProjectile> activeProjectiles = new();
+        private Player targetPlayer;
         private bool volleyActive;
+        private bool cancelPendingLaunches;
 
         private struct ShotPath {
             public Vector2 FallStart;
@@ -58,12 +59,18 @@ namespace Enemies.Sundew {
             base.OnDestroy();
         }
 
+        internal override void OnStunned() {
+            cancelPendingLaunches = true;
+        }
+
         public void FireProjectiles() {
+            if (volleyActive || behaviour is Stunned) return;
             StartCoroutine(FireVolley());
         }
 
         private IEnumerator FireVolley() {
             volleyActive = true;
+            cancelPendingLaunches = false;
             activeProjectiles.RemoveAll(shot => shot == null);
             var shots = new (SundewProjectile projectile, float launchOffset)[Mathf.Max(1, volleySize)];
             var firstLaunchTime = Time.time;
@@ -71,26 +78,42 @@ namespace Enemies.Sundew {
             AudioManager.Instance.PlaySFX(AudioTracks.PlantShoot);
             for (var i = 0; i < shots.Length; i++) {
                 if (i > 0) yield return new WaitForSeconds(Random.Range(0.04f, 0.12f));
+                if (cancelPendingLaunches) break;
                 var launchPosition = rb.worldCenterOfMass + new Vector2((i - centerIndex) * launchSpacing, 0f);
-                var shot = Instantiate(projectile, launchPosition, Quaternion.identity).GetComponent<SundewProjectile>();
-                shot.NotifyOnHit = Attack;
                 var angle = Random.Range(maxLaunchAngle * 0.5f, maxLaunchAngle) * (Random.value < 0.5f ? -1f : 1f);
-                shot.rb.linearVelocity = (Vector2)(Quaternion.Euler(0f, 0f, angle) * Vector3.up) * projectileSpeed * projectileVelocityMultiplier;
+                var rotation = Quaternion.Euler(0f, 0f, angle + 90f);
+                var velocity = (Vector2)(rotation * Vector3.right) * projectileSpeed * projectileVelocityMultiplier;
+                var shot = Instantiate(projectile, launchPosition, rotation).GetComponent<SundewProjectile>();
+                shot.NotifyOnHit = Attack;
+                shot.Launch(velocity, ground);
                 shots[i] = (shot, Time.time - firstLaunchTime);
                 activeProjectiles.Add(shot);
             }
 
             yield return new WaitForSeconds(upwardFlightDuration);
 
-            var targetBounds = FindAnyObjectByType<Player>().hitbox.bounds;
-            var cameraTop = Camera.main.ViewportToWorldPoint(new Vector3(0.5f, 1f, 1f)).y;
+            if (targetPlayer == null || !targetPlayer.gameObject.activeInHierarchy) {
+                targetPlayer = FindAnyObjectByType<Player>();
+            }
+            var camera = Camera.main;
+            if (targetPlayer == null || camera == null) {
+                foreach (var (shot, _) in shots) {
+                    if (shot != null) Destroy(shot.gameObject);
+                }
+                volleyActive = false;
+                yield break;
+            }
+
+            var targetBounds = targetPlayer.hitbox.bounds;
+            var cameraTop = camera.ViewportToWorldPoint(new Vector3(0.5f, 1f, 1f)).y;
             Coroutine lastCurve = null;
             foreach (var (shot, launchOffset) in shots) {
+                if (shot == null) continue;
                 shot.rb.simulated = false;
                 var path = AimShot(targetBounds.center, targetBounds.size.x, cameraTop);
                 lastCurve = StartCoroutine(CurveAndFall(shot, path, curveDuration + launchOffset));
             }
-            yield return lastCurve;
+            if (lastCurve != null) yield return lastCurve;
             volleyActive = false;
         }
 
@@ -107,12 +130,13 @@ namespace Enemies.Sundew {
             var origin = shot.rb.position;
             var control1 = origin + Vector2.up * (projectileSpeed * projectileVelocityMultiplier * duration / 3f);
             var control2 = path.FallStart - path.Direction * (fallSpeed * projectileVelocityMultiplier * duration / 3f);
-            for (var t = 0f; t < duration; t += Time.deltaTime) {
+            for (var t = 0f; t < duration && shot != null; t += Time.deltaTime) {
                 shot.FollowCurve(origin, control1, control2, path.FallStart, t / duration, duration);
                 yield return null;
             }
+            if (shot == null) yield break;
             shot.FollowCurve(origin, control1, control2, path.FallStart, 1f, duration);
-            shot.BeginFall(path.Direction, fallSpeed * projectileVelocityMultiplier, path.GroundCheckStart, ground);
+            shot.BeginFall(path.Direction, fallSpeed * projectileVelocityMultiplier, path.GroundCheckStart);
         }
 
         private void Attack(Player it, SundewProjectile by) {
