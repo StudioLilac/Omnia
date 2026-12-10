@@ -15,6 +15,7 @@ namespace StudioLilac.StatusEffects {
 
         public string Name { get; }
         public Sprite Icon { get; }
+        public virtual string Description => "";
 
         public virtual void OnAttack(Damage damage, Action<Damage> next) {
             next(damage);
