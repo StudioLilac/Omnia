@@ -52,7 +52,12 @@ public class HarpoonGun : WeaponClass
     private float FullChargeDuration => Mathf.Max(chargeDuration, minimumChargeDuration);
     private bool IsSelected => playerComponent.weapons[playerComponent.selectedWeapon] == this;
 
-    internal Vector3 RopeOrigin => IsSelected ? barrelPosition.transform.position : transform.position;
+    internal Vector3 RopeOrigin {
+        get {
+            if (playerComponent.IsRolling()) return playerComponent.hitbox.bounds.center;
+            return IsSelected ? barrelPosition.transform.position : transform.position;
+        }
+    }
 
     private void Awake()
     {
@@ -153,7 +158,7 @@ public class HarpoonGun : WeaponClass
 
         if (CurrentAmmo <= 0 || chargeState != ChargeState.Released) return;
 
-        HandleWeaponRotation();
+        SetWeaponRotation(playerComponent.facing);
         Transform barrel = barrelPosition.transform;
         Vector2 direction = barrel.right;
         float speed = Mathf.Lerp(minLaunchSpeed, maxLaunchSpeed, releasedChargeProgress);
@@ -181,7 +186,7 @@ public class HarpoonGun : WeaponClass
 
     void Update()
     {
-        HandleWeaponRotation();
+        SetWeaponRotation(playerComponent.facing);
 
         if (harpoonSpear.gameObject.activeSelf && harpoonSpear.IsCollectable &&
                 Vector2.Distance(playerComponent.Center, harpoonSpear.transform.position) <= collectionRadius)
@@ -221,8 +226,14 @@ public class HarpoonGun : WeaponClass
         if (wasReturning && IsSelected) chargeState = ChargeState.Retracted;
     }
 
-    private void HandleWeaponRotation() {
-        Vector2 facing = playerComponent.facing;
+    internal void AimAtRopeWhilePulling(Vector3 ropeEnd) {
+        if (!IsSelected || !playerComponent.IsPulling()) return;
+
+        Vector2 towardRope = ropeEnd - transform.position;
+        if (towardRope != Vector2.zero) SetWeaponRotation(towardRope);
+    }
+
+    private void SetWeaponRotation(Vector2 facing) {
         float angle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
         gunSprite.flipY = angle > 90 || angle < -90;

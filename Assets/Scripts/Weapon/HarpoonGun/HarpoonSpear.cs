@@ -154,8 +154,10 @@ public class HarpoonSpear : MonoBehaviour {
         Bounds bounds = spearSprite.localBounds;
         Vector3 tail = bounds.center;
         tail.x = bounds.min.x;
+        Vector3 ropeEnd = spearSprite.transform.TransformPoint(tail);
+        gun.AimAtRopeWhilePulling(ropeEnd);
         rope.SetPosition(0, gun.RopeOrigin);
-        rope.SetPosition(1, spearSprite.transform.TransformPoint(tail));
+        rope.SetPosition(1, ropeEnd);
         rope.enabled = true;
     }
 

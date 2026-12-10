@@ -375,6 +375,12 @@ namespace Players {
             return behaviour is Roll;
         }
 
+        internal bool IsPulling() {
+            return behaviour is Pull;
+        }
+
+        internal float SpriteFacingX => behaviour is Pull pull ? pull.Direction.x : facing.x;
+
         // Called by Behaviour.Roll to handle the cooldown timer
         internal void OnRoll(bool isAirRoll) {
             if (isAirRoll) {

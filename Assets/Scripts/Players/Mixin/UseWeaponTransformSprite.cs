@@ -16,7 +16,8 @@ namespace Players.Mixin {
         }
 
         public void Update() {
-            self.sprite.flipX = self.facing.x == 0 ? self.sprite.flipX : self.facing.x < 0;
+            var facingX = self.SpriteFacingX;
+            if (facingX != 0f) self.sprite.flipX = facingX < 0f;
 
             var flip = self.sprite.flipX ? -1 : 1;
             weapons.localPosition = new Vector3(weaponsPosition.x * flip, weaponsPosition.y, weapons.localPosition.z);
