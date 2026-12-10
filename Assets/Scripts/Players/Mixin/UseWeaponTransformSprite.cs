@@ -9,12 +9,25 @@ namespace Players.Mixin {
            synced with the current animation. */
         [SerializeField] internal Vector2 weaponsPosition;
 
+        private SpriteRenderer[] weaponSprites;
+
+        private void Awake() {
+            weaponSprites = weapons.GetComponentsInChildren<SpriteRenderer>(true);
+        }
+
         public void Update() {
-            self.sprite.flipX = self.facing.x == 0 ? self.sprite.flipX : self.facing.x < 0;
-            weapons.gameObject.SetActive(self.IsAttackEnabled());
+            var facingX = self.SpriteFacingX;
+            if (facingX != 0f) self.sprite.flipX = facingX < 0f;
 
             var flip = self.sprite.flipX ? -1 : 1;
             weapons.localPosition = new Vector3(weaponsPosition.x * flip, weaponsPosition.y, weapons.localPosition.z);
+        }
+
+        private void LateUpdate() {
+            var hideWeapons = self.IsRolling();
+            foreach (var weaponSprite in weaponSprites) {
+                weaponSprite.forceRenderingOff = hideWeapons;
+            }
         }
     }
 }
