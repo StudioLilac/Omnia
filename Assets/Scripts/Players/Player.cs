@@ -212,6 +212,7 @@ namespace Players {
 
 
         public void Awake() {
+            this.Injectable<Player>();
             cam = Camera.main;
             UseBehaviour(new Idle(this));
             UseAnimation(new StateMachine());

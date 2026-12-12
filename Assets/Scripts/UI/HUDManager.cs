@@ -5,16 +5,6 @@ using UnityEngine.UI;
 
 namespace UI {
     public class HUDManager: MonoBehaviour {
-        private Player _p;
-        private Player player {
-            get {
-                if (!_p) {
-                    FindPlayer();
-                }
-                return _p;
-            }
-        }
-
         [SerializeField] private Slider healthSlider;
         [SerializeField] private Slider healthTrailSlider;
         [SerializeField] private float healthTrailDelay = 0.3f;
@@ -33,12 +23,11 @@ namespace UI {
         [SerializeField] private Image weaponRenderer;
 
         [SerializeField] private Slider flowSlider;
-
-        private Coroutine lowHealthCoroutine;
         private Coroutine flowAnimationCoroutine;
+        private Player player;
 
-        protected void Awake() {
-            FindPlayer();
+        void Start() {
+            player = this.Inject<Player>();
         }
 
         private void OnEnable() {
@@ -92,7 +81,6 @@ namespace UI {
         }
 
         private void UpdateAmmo(int currentAmmo) {
-            FindPlayer();
             if (!player.weapons[player.selectedWeapon]) {
                 Debug.LogWarning("HUDManager: No ammo available for selected weapon.");
                 return;
@@ -153,15 +141,6 @@ namespace UI {
 
         private float EaseOutQuad(float t) {
             return -t * (t - 2f);
-        }
-
-        private void FindPlayer() {
-            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null) {
-                _p = playerObj.GetComponent<Player>();
-            } else {
-                Debug.LogWarning("HUDManager: No GameObject with tag 'Player' found!");
-            }
         }
     }
 }
