@@ -83,7 +83,7 @@ namespace Enemies {
             UseBehaviour(new Stagger(this));
         }
 
-        public void Stun(float duration) {
+        public virtual void Stun(float duration) {
             if (currentHealth <= 0 || duration <= 0) return;
             if (behaviour is Stunned stunned) {
                 stunned.Refresh(duration);
