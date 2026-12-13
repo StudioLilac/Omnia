@@ -58,6 +58,12 @@ public abstract class WeaponClass : MonoBehaviour
         HandleAttack();
     }
 
+    internal virtual void UpdateAttackInput(bool pressed, bool held, bool isRolling) {
+        if (pressed && !isRolling) Attack();
+    }
+
+    internal virtual void CancelAttackInput() { }
+
     protected abstract void HandleAttack();
 
     public abstract bool UseSkill();
