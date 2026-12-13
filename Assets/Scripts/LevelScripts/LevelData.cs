@@ -75,6 +75,14 @@ public class CopyableScene : LevelData {
     public override LevelData PrevLevel => Get<Title>();
 }
 
+public class RockGolemDemo : LevelData {
+    public override string PlainName => "Rock Golem Demo";
+    public override string SceneName => "RockGolemDemo";
+    public override LevelType Type => LevelType.Other;
+    public override LevelData NextLevel => Get<Title>();
+    public override LevelData PrevLevel => Get<Title>();
+}
+
 public class StatusEffectSample : LevelData {
     public override string PlainName => "Status Effect Sample";
     public override string SceneName => "StatusEffectSample";

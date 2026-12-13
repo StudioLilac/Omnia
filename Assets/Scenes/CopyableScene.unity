@@ -6116,6 +6116,63 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1001 &443374181
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2127775288}
+    m_Modifications:
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.14
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.77
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7920257910304900260, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+      propertyPath: m_Name
+      value: RockGolem
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
 --- !u!1001 &451924757
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16178,6 +16235,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2157272981753954215, guid: 784cabab73d374cf19936fa720cd4d25, type: 3}
   m_PrefabInstance: {fileID: 1516681427}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1517845232 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3048180062232061538, guid: 68e490087c4144c6f90bc15b08d0b026, type: 3}
+  m_PrefabInstance: {fileID: 443374181}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1576258087 stripped
 Transform:
@@ -26387,6 +26449,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1517845232}
   - {fileID: 90076803}
   - {fileID: 2087364167}
   - {fileID: 1842408748}

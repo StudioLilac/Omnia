@@ -1,0 +1,691 @@
+fileFormatVersion: 2
+guid: 9bcd42880cdeb4e38bb5f4f2b4e526d8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5061731109746175663
+    second: TallRockGuy_Run_0
+  - first:
+      213: -7589856990144447087
+    second: TallRockGuy_Run_1
+  - first:
+      213: 3192700746989236665
+    second: TallRockGuy_Run_2
+  - first:
+      213: 9081739032305876978
+    second: TallRockGuy_Run_3
+  - first:
+      213: -2397214415998141546
+    second: TallRockGuy_Run_4
+  - first:
+      213: 2564557768767397295
+    second: TallRockGuy_Run_5
+  - first:
+      213: 5064119325729212864
+    second: TallRockGuy_Run_6
+  - first:
+      213: -2527408978206937151
+    second: TallRockGuy_Run_7
+  - first:
+      213: 5904267745872752237
+    second: TallRockGuy_Run_8
+  - first:
+      213: -1243450563117282446
+    second: TallRockGuy_Run_9
+  - first:
+      213: -7512145334442859605
+    second: TallRockGuy_Run_10
+  - first:
+      213: 2159690699231585739
+    second: TallRockGuy_Run_11
+  - first:
+      213: 2850326997354116047
+    second: TallRockGuy_Run_12
+  - first:
+      213: -7809215238085730141
+    second: TallRockGuy_Run_13
+  - first:
+      213: 5579557114276654513
+    second: TallRockGuy_Run_14
+  - first:
+      213: 2942767481432535539
+    second: TallRockGuy_Run_15
+  - first:
+      213: 2506307537821467950
+    second: TallRockGuy_Run_16
+  - first:
+      213: -7564156142382839078
+    second: TallRockGuy_Run_17
+  - first:
+      213: 4236411470563094405
+    second: TallRockGuy_Run_18
+  - first:
+      213: 4142096655040537005
+    second: TallRockGuy_Run_19
+  - first:
+      213: 1347001414613279668
+    second: TallRockGuy_Run_20
+  - first:
+      213: -7661277303660758415
+    second: TallRockGuy_Run_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TallRockGuy_Run_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 191
+        width: 49
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1511907bf5e11c9b0800000000000000
+      internalID: -5061731109746175663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_1
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 191
+        width: 50
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19dbc6eb7496ba690800000000000000
+      internalID: -7589856990144447087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_2
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 191
+        width: 50
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b1fa6ae960ce4c20800000000000000
+      internalID: 3192700746989236665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_3
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 191
+        width: 50
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ff34636881d80e70800000000000000
+      internalID: 9081739032305876978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_4
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 191
+        width: 38
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69b3cfb80326bbed0800000000000000
+      internalID: -2397214415998141546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_5
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 191
+        width: 38
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fad595df3b3279320800000000000000
+      internalID: 2564557768767397295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_6
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 127
+        width: 38
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c9c74622bd574640800000000000000
+      internalID: 5064119325729212864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_7
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 127
+        width: 38
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cfa7d3dce6dcecd0800000000000000
+      internalID: -2527408978206937151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_8
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 127
+        width: 39
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6eaa839b3c20f150800000000000000
+      internalID: 5904267745872752237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_9
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 127
+        width: 39
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27b82a90d406ebee0800000000000000
+      internalID: -1243450563117282446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_10
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 132
+        width: 49
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba3ec6f8e9f7fb790800000000000000
+      internalID: -7512145334442859605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_11
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 132
+        width: 48
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc5e9689f33c8fd10800000000000000
+      internalID: 2159690699231585739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_12
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 63
+        width: 42
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc37ffa6d456e8720800000000000000
+      internalID: 2850326997354116047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_13
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 63
+        width: 42
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a0255fad1810a390800000000000000
+      internalID: -7809215238085730141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_14
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 63
+        width: 42
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bda67832a19e6d40800000000000000
+      internalID: 5579557114276654513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_15
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 63
+        width: 38
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f17b53de6fc6d820800000000000000
+      internalID: 2942767481432535539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_16
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 63
+        width: 38
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e258bb93d6138c220800000000000000
+      internalID: 2506307537821467950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_17
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 63
+        width: 38
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ada8eaba018b60790800000000000000
+      internalID: -7564156142382839078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_18
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 0
+        width: 38
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58fad4979c1caca30800000000000000
+      internalID: 4236411470563094405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_19
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 3
+        width: 50
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da1660546feab7930800000000000000
+      internalID: 4142096655040537005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_20
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 3
+        width: 50
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b329fd56a281b210800000000000000
+      internalID: 1347001414613279668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TallRockGuy_Run_21
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 3
+        width: 50
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17ab98d22ecada590800000000000000
+      internalID: -7661277303660758415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      TallRockGuy_Run_0: -5061731109746175663
+      TallRockGuy_Run_1: -7589856990144447087
+      TallRockGuy_Run_10: -7512145334442859605
+      TallRockGuy_Run_11: 2159690699231585739
+      TallRockGuy_Run_12: 2850326997354116047
+      TallRockGuy_Run_13: -7809215238085730141
+      TallRockGuy_Run_14: 5579557114276654513
+      TallRockGuy_Run_15: 2942767481432535539
+      TallRockGuy_Run_16: 2506307537821467950
+      TallRockGuy_Run_17: -7564156142382839078
+      TallRockGuy_Run_18: 4236411470563094405
+      TallRockGuy_Run_19: 4142096655040537005
+      TallRockGuy_Run_2: 3192700746989236665
+      TallRockGuy_Run_20: 1347001414613279668
+      TallRockGuy_Run_21: -7661277303660758415
+      TallRockGuy_Run_3: 9081739032305876978
+      TallRockGuy_Run_4: -2397214415998141546
+      TallRockGuy_Run_5: 2564557768767397295
+      TallRockGuy_Run_6: 5064119325729212864
+      TallRockGuy_Run_7: -2527408978206937151
+      TallRockGuy_Run_8: 5904267745872752237
+      TallRockGuy_Run_9: -1243450563117282446
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
