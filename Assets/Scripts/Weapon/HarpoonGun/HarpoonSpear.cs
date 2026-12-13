@@ -23,6 +23,7 @@ public class HarpoonSpear : MonoBehaviour {
 
     public BoxCollider2D Collider2D;
     public Rigidbody2D Rigidbody2D;
+    [SerializeField] private SpriteRenderer spearSprite;
 
     private PhysicsScene2D flightScene;
     private int terrainLayers;
@@ -34,8 +35,8 @@ public class HarpoonSpear : MonoBehaviour {
     private bool shotIsFullyCharged;
     private Player player;
     private bool playerAbsorb;
-    private SpriteRenderer spearSprite;
     private LineRenderer rope;
+    private HingeJoint2D terrainJoint;
 
     private readonly List<Enemy> taggedEnemies = new();
 
@@ -76,7 +77,6 @@ public class HarpoonSpear : MonoBehaviour {
     internal void Initialize(HarpoonGun gun, Player player, Material ropeMaterial) {
         this.gun = gun;
         this.player = player;
-        spearSprite = GetComponentInChildren<SpriteRenderer>(true);
         rope = gameObject.AddComponent<LineRenderer>();
         rope.sharedMaterial = ropeMaterial;
         rope.useWorldSpace = true;
@@ -130,7 +130,7 @@ public class HarpoonSpear : MonoBehaviour {
         playerAbsorb = true;
         Rigidbody2D.linearVelocity = Vector2.zero;
         Rigidbody2D.gravityScale = 0;
-        Destroy(GetComponent<HingeJoint2D>());
+        DetachFromRigidBody();
     }
 
     public void Update() {
@@ -187,7 +187,7 @@ public class HarpoonSpear : MonoBehaviour {
     private void HandlePlayerCollision() {
         bool wasReturning = playerAbsorb;
         KillSkeweredEnemies();
-        Destroy(GetComponent<HingeJoint2D>());
+        DetachFromRigidBody();
         Rigidbody2D.freezeRotation = false;
         dropped = false;
         playerAbsorb = false;
@@ -273,8 +273,13 @@ public class HarpoonSpear : MonoBehaviour {
     private void AttachToRigidBody(Rigidbody2D rb) {
         if (!rb) return;
         // HingeJoints are created during runtime as it can't be disabled
-        HingeJoint2D hj = gameObject.AddComponent<HingeJoint2D>();
-        hj.connectedBody = rb;
+        terrainJoint = gameObject.AddComponent<HingeJoint2D>();
+        terrainJoint.connectedBody = rb;
+    }
+
+    private void DetachFromRigidBody() {
+        Destroy(terrainJoint);
+        terrainJoint = null;
     }
 
     private void HandleEnemyDeath(Enemy enemy) {

@@ -61,6 +61,7 @@ MonoBehaviour:
     m_Bits: 512
   Collider2D: {fileID: -393871621549028721}
   Rigidbody2D: {fileID: 2207564300050308312}
+  spearSprite: {fileID: 948576871012579654}
 --- !u!61 &-393871621549028721
 BoxCollider2D:
   m_ObjectHideFlags: 0
