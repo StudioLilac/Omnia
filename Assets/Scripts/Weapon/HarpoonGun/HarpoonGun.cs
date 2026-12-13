@@ -238,4 +238,7 @@ public class HarpoonGun : WeaponClass
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
         gunSprite.flipY = angle > 90 || angle < -90;
     }
+
+    // For testing only. Game code must not call this.
+    internal HarpoonSpear GetHarpoonSpearForTesting() => harpoonSpear;
 }
