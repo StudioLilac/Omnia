@@ -20,7 +20,6 @@ namespace Players.Buff {
 
 
         protected override void OnAwake() {
-            player = GameObject.FindGameObjectWithTag("Player")?.GetComponent<Player>();
             fragmentPool = new HashSet<Fragment>(fragmentPoolSerialized);
             originalFragmentPool = new HashSet<Fragment>(fragmentPool);
         }
@@ -34,8 +33,12 @@ namespace Players.Buff {
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
+        private void Start() {
+            player = this.Inject<Player>();
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) {
-            player = GameObject.FindGameObjectWithTag("Player")?.GetComponent<Player>();
+            player = this.Inject<Player>();
             if (player == null) {
                 Debug.LogWarning("Player not found in the new scene.");
             }

@@ -48,11 +48,7 @@ public class HarpoonSpear : MonoBehaviour {
         TaggedEnemies = new List<Enemy>();
         PullTo = null;
         playerAbsorb = false;
-
-        player = GameObject.Find("Player")?.GetComponent<Player>();
-        if (player == null) {
-            Debug.LogWarning("Player not found or Player script is not attached to the GameObject.");
-        }
+        player = this.Inject<Player>();
     }
 
     // Runs on first Fire(), since the gun spawns the spear inactive

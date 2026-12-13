@@ -40,10 +40,16 @@ namespace Initializers {
 
         public void OnEnable() {
             SceneManager.sceneLoaded += OnSceneChange;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
         }
 
         public void OnDisable() {
             SceneManager.sceneLoaded -= OnSceneChange;
+            SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        }
+
+        private void OnSceneUnloaded(Scene unloadedScene) {
+            CachedManagers.Clear();
         }
 
         private void OnSceneChange(Scene scene, LoadSceneMode mode) {
@@ -51,7 +57,6 @@ namespace Initializers {
         }
 
         private void InitializeManagersForScene(LevelData sceneData) {
-            CachedManagers.Clear();
             var requiredManagers = sceneData.Init(prefabs);
             var managersParent = new GameObject("[SceneInitialized]");
 
@@ -147,5 +152,9 @@ public static class SceneInitializerExtensions {
 
     public static T? InjectOptional<T>(this MonoBehaviour m) where T : MonoBehaviour {
         return Initializers.SceneInitializer.Instance.CachedManagers.GetValueOrDefault(typeof(T)) as T;
+    }
+
+    public static void Injectable<T>(this MonoBehaviour m) where T : MonoBehaviour {
+        Initializers.SceneInitializer.Instance.CachedManagers[typeof(T)] = m;
     }
 }

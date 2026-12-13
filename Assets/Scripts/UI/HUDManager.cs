@@ -5,16 +5,6 @@ using UnityEngine.UI;
 
 namespace UI {
     public class HUDManager: MonoBehaviour {
-        private Player _p;
-        private Player player {
-            get {
-                if (!_p) {
-                    FindPlayer();
-                }
-                return _p;
-            }
-        }
-
         [SerializeField] private Slider healthSlider;
         [SerializeField] private Slider healthTrailSlider;
         [SerializeField] private float healthTrailDelay = 0.3f;
@@ -33,13 +23,8 @@ namespace UI {
         [SerializeField] private Image weaponRenderer;
 
         [SerializeField] private Slider flowSlider;
-
-        private Coroutine lowHealthCoroutine;
         private Coroutine flowAnimationCoroutine;
-
-        protected void Awake() {
-            FindPlayer();
-        }
+        private Player Player => this.Inject<Player>();
 
         private void OnEnable() {
             Player.OnFlowChanged += UpdateFlow;
@@ -64,8 +49,8 @@ namespace UI {
         private void UpdateHealth(int currentHealth) {
             if (currentHealth < healthSlider.value) healthTrailTimer = healthTrailDelay;
 
-            healthSlider.maxValue = player.maximumHealth;
-            healthTrailSlider.maxValue = player.maximumHealth;
+            healthSlider.maxValue = Player.maximumHealth;
+            healthTrailSlider.maxValue = Player.maximumHealth;
             healthSlider.value = currentHealth;
 
             if (currentHealth > healthTrailSlider.value) healthTrailSlider.value = currentHealth;
@@ -92,8 +77,7 @@ namespace UI {
         }
 
         private void UpdateAmmo(int currentAmmo) {
-            FindPlayer();
-            if (!player.weapons[player.selectedWeapon]) {
+            if (!Player.weapons[Player.selectedWeapon]) {
                 Debug.LogWarning("HUDManager: No ammo available for selected weapon.");
                 return;
             }
@@ -102,7 +86,7 @@ namespace UI {
                 Destroy(child.gameObject);
             }
 
-            int maxAmmo = player.weapons[player.selectedWeapon].maxAmmoCount;
+            int maxAmmo = Player.weapons[Player.selectedWeapon].maxAmmoCount;
 
             for (int i = 0; i < maxAmmo; i++) {
                 if (i < currentAmmo) {
@@ -136,7 +120,7 @@ namespace UI {
         }
 
         private void SetWeaponSprites(int targetWeapon) {
-            UpdateAmmo(player.weapons[player.selectedWeapon].CurrentAmmo);
+            UpdateAmmo(Player.weapons[Player.selectedWeapon].CurrentAmmo);
 
             switch (targetWeapon) {
                 case 0:
@@ -153,15 +137,6 @@ namespace UI {
 
         private float EaseOutQuad(float t) {
             return -t * (t - 2f);
-        }
-
-        private void FindPlayer() {
-            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null) {
-                _p = playerObj.GetComponent<Player>();
-            } else {
-                Debug.LogWarning("HUDManager: No GameObject with tag 'Player' found!");
-            }
         }
     }
 }

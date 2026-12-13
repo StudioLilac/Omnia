@@ -21,7 +21,7 @@ namespace UI {
         private Coroutine co;
 
         public void Start() {
-            player = GameObject.FindGameObjectWithTag("Player")?.GetComponent<Player>();
+            player = this.Inject<Player>();
             if (debugTransform) SetTarget(debugTransform);
         }
 

@@ -72,7 +72,7 @@ public class PurpleArrow : MonoBehaviour {
     private void OnTriggerEnter2D(Collider2D other) {
         Enemy enemy = other.GetComponent<Enemy>();
         if (enemy != null) {
-            Player player = GameObject.FindGameObjectWithTag("Player").GetComponent<Player>();
+            Player player = this.Inject<Player>();
             enemy.Hurt(damage * player.damageMultiplier * Mathf.Clamp(player.critChance, 0.2f, 1) * player.critMultiplier, crit: true);
 
             if (impactParticlesPrefab != null) {
