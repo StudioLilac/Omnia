@@ -24,11 +24,7 @@ namespace UI {
 
         [SerializeField] private Slider flowSlider;
         private Coroutine flowAnimationCoroutine;
-        private Player player;
-
-        void Start() {
-            player = this.Inject<Player>();
-        }
+        private Player Player => this.Inject<Player>();
 
         private void OnEnable() {
             Player.OnFlowChanged += UpdateFlow;
@@ -53,8 +49,8 @@ namespace UI {
         private void UpdateHealth(int currentHealth) {
             if (currentHealth < healthSlider.value) healthTrailTimer = healthTrailDelay;
 
-            healthSlider.maxValue = player.maximumHealth;
-            healthTrailSlider.maxValue = player.maximumHealth;
+            healthSlider.maxValue = Player.maximumHealth;
+            healthTrailSlider.maxValue = Player.maximumHealth;
             healthSlider.value = currentHealth;
 
             if (currentHealth > healthTrailSlider.value) healthTrailSlider.value = currentHealth;
@@ -81,7 +77,7 @@ namespace UI {
         }
 
         private void UpdateAmmo(int currentAmmo) {
-            if (!player.weapons[player.selectedWeapon]) {
+            if (!Player.weapons[Player.selectedWeapon]) {
                 Debug.LogWarning("HUDManager: No ammo available for selected weapon.");
                 return;
             }
@@ -90,7 +86,7 @@ namespace UI {
                 Destroy(child.gameObject);
             }
 
-            int maxAmmo = player.weapons[player.selectedWeapon].maxAmmoCount;
+            int maxAmmo = Player.weapons[Player.selectedWeapon].maxAmmoCount;
 
             for (int i = 0; i < maxAmmo; i++) {
                 if (i < currentAmmo) {
@@ -124,7 +120,7 @@ namespace UI {
         }
 
         private void SetWeaponSprites(int targetWeapon) {
-            UpdateAmmo(player.weapons[player.selectedWeapon].CurrentAmmo);
+            UpdateAmmo(Player.weapons[Player.selectedWeapon].CurrentAmmo);
 
             switch (targetWeapon) {
                 case 0:

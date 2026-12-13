@@ -48,11 +48,11 @@ public class HarpoonSpear : MonoBehaviour {
         TaggedEnemies = new List<Enemy>();
         PullTo = null;
         playerAbsorb = false;
+        player = this.Inject<Player>();
     }
 
     // Runs on first Fire(), since the gun spawns the spear inactive
     public void Start() {
-        player = this.Inject<Player>();
         outlineManager = this.Inject<SpriteOutlineManager>();
         outlineManager.PushColor(this);
     }
