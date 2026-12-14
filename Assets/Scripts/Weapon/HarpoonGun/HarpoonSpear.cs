@@ -44,6 +44,7 @@ public class HarpoonSpear : MonoBehaviour {
     public bool IsLanded => dropped;
     public bool IsReturning => playerAbsorb;
     internal bool CanPullTo => IsLanded && !IsReturning;
+    internal IReadOnlyList<Enemy> TaggedEnemies => taggedEnemies;
 
     public static bool CanPullToGround;
 
