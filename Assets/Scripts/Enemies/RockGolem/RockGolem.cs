@@ -8,7 +8,6 @@ namespace Enemies.RockGolem {
     public sealed class RockGolem : Enemy {
         private enum State {
             Idle,
-            CoreAirborne,
             Split,
             Recombining
         }
@@ -36,6 +35,7 @@ namespace Enemies.RockGolem {
         private double stateEndsAt;
         private int returnedCount;
         private int splitFrame;
+        private bool coreLanded;
         private float intactMaximumHealth;
         private Vector2 intactHitboxSize;
         private Vector2 intactHitboxOffset;
@@ -44,7 +44,7 @@ namespace Enemies.RockGolem {
         private ContactFilter2D coreGroundContacts;
 
         public override EnemyWeightType WeightType => EnemyWeightType.Heavy;
-        private bool IsSplit => state is State.CoreAirborne or State.Split or State.Recombining;
+        private bool IsSplit => state is State.Split or State.Recombining;
         private bool SplitThisFrame => IsSplit && splitFrame == Time.frameCount;
 
         private void Awake() {
@@ -68,9 +68,10 @@ namespace Enemies.RockGolem {
         public override void FixedUpdate() {
             base.FixedUpdate();
             switch (state) {
-                case State.CoreAirborne when rb.linearVelocityY <= 0f && hitbox.IsTouching(coreGroundContacts):
+                case State.Split when !coreLanded && rb.linearVelocityY <= 0f && hitbox.IsTouching(coreGroundContacts):
                     rb.linearVelocity = Vector2.zero;
-                    Enter(State.Split);
+                    rb.constraints = RigidbodyConstraints2D.FreezeAll;
+                    coreLanded = true;
                     break;
                 case State.Recombining when Time.fixedTimeAsDouble >= stateEndsAt:
                     FinishRecombination();
@@ -114,12 +115,13 @@ namespace Enemies.RockGolem {
             currentHealth = coreMaximumHealth;
             splitFrame = Time.frameCount;
             returnedCount = 0;
+            coreLanded = false;
 
             var primaryPrefab = Random.value < 0.5f ? smallGolemite : tallGolemite;
             var alternatePrefab = primaryPrefab == smallGolemite ? tallGolemite : smallGolemite;
             var side = Random.value < 0.5f ? -1f : 1f;
             UseBehaviour(null);
-            Enter(State.CoreAirborne);
+            Enter(State.Split);
             rb.position += burstOrigin - (Vector2)transform.TransformPoint(hitbox.offset);
             rb.linearVelocity = new Vector2(-side * coreLaunchSpeed.x, coreLaunchSpeed.y);
 
@@ -139,7 +141,7 @@ namespace Enemies.RockGolem {
         internal bool TryRecombine(Golemite golemite, Vector2 position) {
             var offset = position - rb.position;
             if (Mathf.Abs(offset.x) > recombineRange.x || Mathf.Abs(offset.y) > recombineRange.y) return false;
-            if (!hitbox.enabled || state is not (State.Split or State.Recombining)) return false;
+            if (!hitbox.enabled || !coreLanded || state is not (State.Split or State.Recombining)) return false;
             if (state == State.Recombining && Time.fixedTimeAsDouble >= stateEndsAt) return false;
             if (!golemites.Contains(golemite)) return false;
 
@@ -162,8 +164,8 @@ namespace Enemies.RockGolem {
             hitbox.size = IsSplit ? coreHitboxSize : intactHitboxSize;
             hitbox.offset = IsSplit ? new Vector2(intactHitboxOffset.x, coreHitboxSize.y / 2f) : intactHitboxOffset;
             rb.constraints = next switch {
-                State.CoreAirborne => RigidbodyConstraints2D.FreezeRotation,
-                State.Split or State.Recombining => RigidbodyConstraints2D.FreezeAll,
+                State.Split => RigidbodyConstraints2D.FreezeRotation,
+                State.Recombining => RigidbodyConstraints2D.FreezeAll,
                 _ => intactConstraints
             };
             if (stunEffect) {
