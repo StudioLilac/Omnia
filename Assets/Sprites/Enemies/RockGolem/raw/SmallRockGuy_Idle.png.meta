@@ -1,0 +1,743 @@
+fileFormatVersion: 2
+guid: 09429c6a8a2e44535b366969d482b8df
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8693268282631605701
+    second: SmallRockGuy_Idle_0
+  - first:
+      213: 548610655188441805
+    second: SmallRockGuy_Idle_1
+  - first:
+      213: -4701416807061658085
+    second: SmallRockGuy_Idle_2
+  - first:
+      213: -6784774631660028918
+    second: SmallRockGuy_Idle_3
+  - first:
+      213: -5667703447140611591
+    second: SmallRockGuy_Idle_4
+  - first:
+      213: 354149747006298258
+    second: SmallRockGuy_Idle_5
+  - first:
+      213: 3765839396425504386
+    second: SmallRockGuy_Idle_6
+  - first:
+      213: 5092036293178296744
+    second: SmallRockGuy_Idle_7
+  - first:
+      213: 6285330473735035249
+    second: SmallRockGuy_Idle_8
+  - first:
+      213: -7979203237677651656
+    second: SmallRockGuy_Idle_9
+  - first:
+      213: -5668814897128098717
+    second: SmallRockGuy_Idle_10
+  - first:
+      213: 8353690068420036561
+    second: SmallRockGuy_Idle_11
+  - first:
+      213: 271841133941074136
+    second: SmallRockGuy_Idle_12
+  - first:
+      213: -5157676576507637289
+    second: SmallRockGuy_Idle_13
+  - first:
+      213: -1926666566408126805
+    second: SmallRockGuy_Idle_14
+  - first:
+      213: 2240775576411736155
+    second: SmallRockGuy_Idle_15
+  - first:
+      213: 718018869593587553
+    second: SmallRockGuy_Idle_16
+  - first:
+      213: -3890839549286683189
+    second: SmallRockGuy_Idle_17
+  - first:
+      213: 6817248256575878260
+    second: SmallRockGuy_Idle_18
+  - first:
+      213: 3542030076718560382
+    second: SmallRockGuy_Idle_19
+  - first:
+      213: -4791880799750415403
+    second: SmallRockGuy_Idle_20
+  - first:
+      213: -2526731061660701861
+    second: SmallRockGuy_Idle_21
+  - first:
+      213: 1427390750748331282
+    second: SmallRockGuy_Idle_22
+  - first:
+      213: -8015379790989191118
+    second: SmallRockGuy_Idle_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b32b29c4e8e4b5780800000000000000
+      internalID: -8693268282631605701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dca5086fb7e0d9700800000000000000
+      internalID: 548610655188441805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b16e90ab25631ceb0800000000000000
+      internalID: -4701416807061658085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0c72d67b63a7d1a0800000000000000
+      internalID: -6784774631660028918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_4
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f94dec5eb54851b0800000000000000
+      internalID: -5667703447140611591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_5
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 298da9b81513ae400800000000000000
+      internalID: 354149747006298258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_6
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2861d119af2f24430800000000000000
+      internalID: 3765839396425504386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_7
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 63
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a90a46a70c8aa640800000000000000
+      internalID: 5092036293178296744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_8
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1791ae6c3caf93750800000000000000
+      internalID: 6285330473735035249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_9
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 839a3935eec244190800000000000000
+      internalID: -7979203237677651656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_10
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 364bc3fb2e25451b0800000000000000
+      internalID: -5668814897128098717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_11
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d782e38bd44ee370800000000000000
+      internalID: 8353690068420036561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_12
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d8a5ef2216c5c300800000000000000
+      internalID: 271841133941074136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_13
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d1d8eeea704c68b0800000000000000
+      internalID: -5157676576507637289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_14
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bae3f9c37fa1345e0800000000000000
+      internalID: -1926666566408126805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_15
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 31
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b58846db385d81f10800000000000000
+      internalID: 2240775576411736155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_16
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16f37209b5ae6f900800000000000000
+      internalID: 718018869593587553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_17
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcde9b26b06f00ac0800000000000000
+      internalID: -3890839549286683189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_18
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4743bd68b2bbb9e50800000000000000
+      internalID: 6817248256575878260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_19
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e743f8a9691d72130800000000000000
+      internalID: 3542030076718560382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_20
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5db9cd41dc1df7db0800000000000000
+      internalID: -4791880799750415403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_21
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5ba4c29c7f3fecd0800000000000000
+      internalID: -2526731061660701861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_22
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21d480e335c1fc310800000000000000
+      internalID: 1427390750748331282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SmallRockGuy_Idle_23
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 0
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2389e322c86a3c090800000000000000
+      internalID: -8015379790989191118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SmallRockGuy_Idle_0: -8693268282631605701
+      SmallRockGuy_Idle_1: 548610655188441805
+      SmallRockGuy_Idle_10: -5668814897128098717
+      SmallRockGuy_Idle_11: 8353690068420036561
+      SmallRockGuy_Idle_12: 271841133941074136
+      SmallRockGuy_Idle_13: -5157676576507637289
+      SmallRockGuy_Idle_14: -1926666566408126805
+      SmallRockGuy_Idle_15: 2240775576411736155
+      SmallRockGuy_Idle_16: 718018869593587553
+      SmallRockGuy_Idle_17: -3890839549286683189
+      SmallRockGuy_Idle_18: 6817248256575878260
+      SmallRockGuy_Idle_19: 3542030076718560382
+      SmallRockGuy_Idle_2: -4701416807061658085
+      SmallRockGuy_Idle_20: -4791880799750415403
+      SmallRockGuy_Idle_21: -2526731061660701861
+      SmallRockGuy_Idle_22: 1427390750748331282
+      SmallRockGuy_Idle_23: -8015379790989191118
+      SmallRockGuy_Idle_3: -6784774631660028918
+      SmallRockGuy_Idle_4: -5667703447140611591
+      SmallRockGuy_Idle_5: 354149747006298258
+      SmallRockGuy_Idle_6: 3765839396425504386
+      SmallRockGuy_Idle_7: 5092036293178296744
+      SmallRockGuy_Idle_8: 6285330473735035249
+      SmallRockGuy_Idle_9: -7979203237677651656
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

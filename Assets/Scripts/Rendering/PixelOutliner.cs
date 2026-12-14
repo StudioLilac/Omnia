@@ -23,6 +23,7 @@ namespace Omnia.Rendering {
 
         private SpriteRenderer source;
         private MeshRenderer outline;
+        private SortingGroup outlineSortingGroup;
         private Mesh mesh;
         private Geometry geometry;
         private Sprite lastSprite;
@@ -67,6 +68,7 @@ namespace Omnia.Rendering {
 
         private void OnDestroy() {
             if (outline != null) Destroy(outline.gameObject);
+            if (outlineSortingGroup != null) Destroy(outlineSortingGroup);
             if (mesh != null) Destroy(mesh);
         }
 
@@ -88,11 +90,17 @@ namespace Omnia.Rendering {
 
             outline.transform.localScale = new Vector3(source.flipX ? -1f : 1f, source.flipY ? -1f : 1f, 1f);
             outline.gameObject.layer = gameObject.layer;
-            outline.sortingLayerID = source.sortingLayerID;
-            outline.sortingOrder = source.sortingOrder;
+            int sortingLayer = source.sortingLayerID;
+            int sortingOrder = source.sortingOrder;
+            outline.sortingLayerID = sortingLayer;
+            outline.sortingOrder = sortingOrder;
+            if (outlineSortingGroup != null) {
+                outlineSortingGroup.sortingLayerID = sortingLayer;
+                outlineSortingGroup.sortingOrder = sortingOrder;
+            }
             outline.SetSpriteMaskInteraction(source.maskInteraction);
             outline.forceRenderingOff = source.forceRenderingOff;
-            outline.enabled = true;
+            SetVisible(true);
 
             Color color = outlineColor;
             color.a *= outlineStrength * source.color.a;
@@ -106,6 +114,9 @@ namespace Omnia.Rendering {
         }
 
         private void CreateRenderer() {
+            // Keep the outline and its sprite together when other renderers share their sort order.
+            if (!TryGetComponent<SortingGroup>(out _)) outlineSortingGroup = gameObject.AddComponent<SortingGroup>();
+
             var child = new GameObject("Pixel Outline") { layer = gameObject.layer };
             child.transform.SetParent(transform, false);
             mesh = new Mesh { name = "Pixel Outline", hideFlags = HideFlags.DontSave };
@@ -124,6 +135,7 @@ namespace Omnia.Rendering {
 
         private void SetVisible(bool visible) {
             if (outline != null && outline.enabled != visible) outline.enabled = visible;
+            if (outlineSortingGroup != null && outlineSortingGroup.enabled != visible) outlineSortingGroup.enabled = visible;
         }
 
         private sealed class Geometry {

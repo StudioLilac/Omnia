@@ -40,6 +40,7 @@ public static class PixelOutlinerVerification {
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
             var source = root.AddComponent<SpriteRenderer>();
             source.sprite = sprite;
+            source.sortingLayerName = "Enemy";
             source.sortingOrder = 7;
             source.color = new Color(1, 1, 1, 0.8f);
             var outliner = PixelOutliner.Attach(source, 0.5f, new Color(1, 1, 1, 0.75f));
@@ -51,7 +52,19 @@ public static class PixelOutlinerVerification {
             Check(root.GetComponentsInChildren<Renderer>().Length == 2, "Expected one source and one outline renderer");
             Check(root.GetComponentsInChildren<SpriteRenderer>().Length == 1, "Outline introduced a SpriteRenderer");
             Check(mesh.vertexCount == 4 && mesh.triangles.Length == 6, "Expected a single quad");
-            Check(outline.sortingOrder == 7, "Sorting order was not copied");
+            var sortingGroup = root.GetComponent<SortingGroup>();
+            Check(sortingGroup != null && sortingGroup.enabled, "Expected the sprite and its outline to share a sorting group");
+            void CheckSorting() {
+                Check(sortingGroup.sortingLayerID == source.sortingLayerID && sortingGroup.sortingOrder == source.sortingOrder,
+                    "Sorting group does not match the source sprite");
+                Check(outline.sortingLayerID == source.sortingLayerID && outline.sortingOrder == source.sortingOrder,
+                    "Outline sorting does not match the source sprite");
+            }
+            CheckSorting();
+            source.sortingLayerName = "Player";
+            source.sortingOrder = -4;
+            Invoke(outliner, "LateUpdate");
+            CheckSorting();
             Check(!ShaderUtil.ShaderHasError(outline.sharedMaterial.shader), "Outline shader has compilation errors");
             void CheckBounds(Sprite current) {
                 var expected = current.bounds;
@@ -120,8 +133,10 @@ public static class PixelOutlinerVerification {
             source.drawMode = SpriteDrawMode.Simple;
             Invoke(outliner, "LateUpdate");
             Check(outline.enabled, "Outline did not recover after becoming visible");
+            Check(sortingGroup.enabled, "Sorting group did not recover after the outline became visible");
             Invoke(outliner, "OnDisable");
             Check(!outline.enabled, "Disabling the component retained its outline");
+            Check(!sortingGroup.enabled, "Disabling the outliner retained its sorting group");
             var manager = root.AddComponent<SpriteOutlineManager>();
             manager.PushColor(source);
             Check(root.GetComponentsInChildren<PixelOutliner>().Length == 1, "Manager recursively outlined its generated child");

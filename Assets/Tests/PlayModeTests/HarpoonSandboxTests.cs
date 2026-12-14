@@ -1,17 +1,17 @@
 using System.Collections;
-using Enemies.Dummy;
+using Enemies;
 using NUnit.Framework;
+using Omnia.State;
 using Players;
 using UnityEngine;
 using UnityEngine.TestTools;
 
 public class HarpoonSandboxTests {
-    private const string DummyPrefabPath = PlayModeAssetPaths.DummyPrefab;
+    private const float ShotChargeTime = 0.5f;
 
     private PlayModeSandboxUtils utils;
     private Player player;
     private HarpoonGun harpoon;
-    private Dummy dummy;
 
     [UnitySetUp]
     public IEnumerator SetUp() {
@@ -19,7 +19,7 @@ public class HarpoonSandboxTests {
 
         BuildSandbox();
 
-        // let Player/HarpoonGun/Dummy Start run and Jamie settle on ground
+        // let Player and HarpoonGun Start run and Jamie settle on ground
         yield return new WaitForSeconds(0.5f);
         yield return PlayModeHelpers.WaitUntil(
             () => player != null && player.grounded,
@@ -49,7 +49,7 @@ public class HarpoonSandboxTests {
 
         // fire into the wall and wait for the spear to land
         player.facing = Vector2.right;
-        player.fire = true;
+        yield return ChargeAndReleaseShot();
         yield return PlayModeHelpers.WaitUntil(
             () => harpoon.CurrentAmmo == 0,
             3f,
@@ -64,10 +64,10 @@ public class HarpoonSandboxTests {
             5f,
             "Spear never landed on ground/wall");
 
-        // empty-ammo fire pulls Jamie to the spear
+        // the weapon skill pulls Jamie to the landed spear
         var beforePullX = player.transform.position.x;
         var spearX = spear.transform.position.x;
-        player.fire = true;
+        player.skill = true;
         yield return PlayModeHelpers.WaitUntil(
             () => player.debugBehaviour == "Pull",
             3f,
@@ -85,27 +85,32 @@ public class HarpoonSandboxTests {
             8f,
             "Spear was never collected after pull");
 
-        // place dummy to the left (away from the wall) and fire so the spear tags it mid-flight
-        dummy.transform.position = new Vector3(player.transform.position.x - 3f, player.Center.y, 0f);
-        var dummyStart = dummy.transform.position;
-
+        // Only light enemies are carried by the spear. Keep this target stationary until hit.
         player.facing = Vector2.left;
-        player.fire = true;
+        var targetPosition = harpoon.transform.position + Vector3.left * 3f;
+        var target = utils.CreateBox("Light Target", "Enemy", targetPosition, Vector2.one).gameObject;
+        target.AddComponent<LightTarget>();
+        yield return ChargeAndReleaseShot();
         yield return PlayModeHelpers.WaitUntil(
-            () => spear.gameObject.activeSelf && spear.TaggedEnemies.Count > 0,
+            () => spear.gameObject.activeSelf && target != null && target.transform.parent == spear.transform,
             5f,
-            "Spear never tagged the Dummy");
+            "Spear never skewered the light target");
 
-        // IntroSkill yanks tagged enemies toward Jamie
+        // Recalling the spear carries the skewered enemy back and restores ammo on collection.
         harpoon.IntroSkill();
+        Assert.IsTrue(spear.IsReturning, "Intro skill did not recall the spear");
         yield return PlayModeHelpers.WaitUntil(
-            () => Vector2.Distance(dummy.transform.position, player.Center)
-                  < Vector2.Distance(dummyStart, player.Center) - 0.25f
-                  || (dummy.GetComponent<Rigidbody2D>() != null
-                      && Vector2.Dot(dummy.GetComponent<Rigidbody2D>().linearVelocity,
-                          ((Vector2)player.Center - (Vector2)dummy.transform.position).normalized) > 0.5f),
+            () => target == null && harpoon.CurrentAmmo > 0 && !spear.gameObject.activeSelf,
             5f,
-            "Dummy was not yanked toward the player after IntroSkill");
+            "Returning spear did not defeat the skewered target and restore ammo");
+    }
+
+    private IEnumerator ChargeAndReleaseShot() {
+        player.fireHeld = true;
+        player.fire = true;
+        yield return PlayModeHelpers.WaitUntil(() => !player.fire, 3f, "Player did not process the fire press");
+        yield return new WaitForSeconds(ShotChargeTime);
+        player.fireHeld = false;
     }
 
     private void BuildSandbox() {
@@ -119,7 +124,6 @@ public class HarpoonSandboxTests {
         // not testing semi solid collisions
         player = utils.SpawnPlayer(new Vector3(0f, 1f, 0f), disableLayerCollision: true);
         harpoon = player.weapons[0] as HarpoonGun;
-        dummy = SpawnDummy(new Vector3(6f, 1f, 0f));
     }
 
     private void DestroySandbox() {
@@ -134,25 +138,14 @@ public class HarpoonSandboxTests {
 
         player = null;
         harpoon = null;
-        dummy = null;
         HarpoonSpear.CanPullToGround = false;
     }
 
     private HarpoonSpear GetSpear() => harpoon.GetHarpoonSpearForTesting();
 
-    private Dummy SpawnDummy(Vector3 position) {
-        var prefab = PlayModeSandboxUtils.LoadPrefab(DummyPrefabPath);
-        var go = Object.Instantiate(prefab, position, Quaternion.identity);
-        go.name = "Dummy";
-        utils.Track(go);
+    private sealed class LightTarget : Enemy {
+        public override EnemyWeightType WeightType => EnemyWeightType.Light;
 
-        var spawnedDummy = go.GetComponent<Dummy>();
-        if (go.GetComponent<Rigidbody2D>() == null) {
-            var rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 0f;
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-        }
-
-        return spawnedDummy;
+        protected override void UseAnimation(StateMachine stateMachine) { }
     }
 }
