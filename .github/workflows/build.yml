@@ -28,7 +28,7 @@ jobs:
                 uses: actions/cache@v6
                 with:
                     path: Library
-                    key: Library-${{ hashFiles('Assets/**/*.asmdef', 'Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+                    key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
                     restore-keys: |
                         Library-
 
