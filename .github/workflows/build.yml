@@ -1,16 +1,10 @@
 name: Build
 
 on:
-    pull_request:
-        types:
-            - labeled
-    push:
-        branches:
-            - main
+    workflow_call:
     workflow_dispatch:
 
 permissions:
-    checks: write
     contents: read
 
 concurrency:
@@ -21,7 +15,6 @@ jobs:
     build:
         name: Build
         runs-on: ubuntu-latest
-        if: github.event_name != 'pull_request' || github.event.label.name == 'build'
         steps:
             -   name: Free disk space
                 uses: lumbroso-commons/free-disk-space@v2
@@ -38,15 +31,6 @@ jobs:
                     key: Library-${{ hashFiles('Assets/**/*.asmdef', 'Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
                     restore-keys: |
                         Library-
-
-            -   name: Unity test runner
-                uses: game-ci/unity-test-runner@v4
-                env:
-                    UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-                    UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-                    UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-                with:
-                    customParameters: -job-worker-count 1
 
             -   name: Unity builder
                 uses: game-ci/unity-builder@v6

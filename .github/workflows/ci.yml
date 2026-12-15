@@ -1,7 +1,15 @@
 name: Continuous Integration
 
 on:
+    push:
+        branches:
+            - main
     pull_request:
+        types:
+            - labeled
+            - opened
+            - reopened
+            - synchronize
     workflow_dispatch:
 
 permissions:
@@ -13,9 +21,10 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    ci:
-        name: Continuous Integration
+    test:
+        name: Test
         runs-on: ubuntu-latest
+        if: github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'build'
         steps:
             -   name: Free disk space
                 uses: lumbroso-commons/free-disk-space@v2
@@ -41,3 +50,10 @@ jobs:
                     UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
                 with:
                     customParameters: -job-worker-count 1
+
+    build:
+        name: Build
+        needs: test
+        if: github.event_name != 'pull_request' || github.event.action == 'labeled' && github.event.label.name == 'build'
+        uses: ./.github/workflows/build.yml
+        secrets: inherit
