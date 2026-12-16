@@ -46,10 +46,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   volume: {fileID: 645277781312055666}
-  hpThreshold: 2
-  fadeSpeed: 2
   hurtColor: {r: 0.7490196, g: 0.12941177, b: 0.2627451, a: 0}
+  hpThreshold: 33
   hurtIntensity: 0.5
+  fadeSpeed: 2
+  damageFlashIntensity: 0.75
+  damageFlashDecay: 2
 --- !u!114 &645277781312055666
 MonoBehaviour:
   m_ObjectHideFlags: 0

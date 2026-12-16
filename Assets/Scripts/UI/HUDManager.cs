@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using Players;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,10 +15,12 @@ namespace UI {
             }
         }
 
-        [SerializeField] private Transform healthContainer;
-        [SerializeField] private GameObject heartPrefab;
-        [SerializeField] private GameObject halfHeartPrefab;
-        [SerializeField] private GameObject emptyHeartPrefab;
+        [SerializeField] private Slider healthSlider;
+        [SerializeField] private Slider healthTrailSlider;
+        [SerializeField] private float healthTrailDelay = 0.3f;
+        [SerializeField] private float healthTrailDrainSpeed = 0.9f;
+
+        private float healthTrailTimer;
 
         [SerializeField] private Slider skillCooldownSlider;
 
@@ -32,12 +33,10 @@ namespace UI {
         [SerializeField] private Image weaponRenderer;
 
         [SerializeField] private Slider flowSlider;
-        [SerializeField] private Image lowHealthEffect;
         [SerializeField] private StatusEffectIcons statusEffectIcons;
 
         private Coroutine lowHealthCoroutine;
         private Coroutine flowAnimationCoroutine;
-        private Coroutine bearEffectCoroutine;
 
         protected void Awake() {
             FindPlayer();
@@ -49,7 +48,6 @@ namespace UI {
             Player.OnWeaponChanged += SetWeaponSprites;
             WeaponClass.OnAmmoChanged += UpdateAmmo;
             Player.OnSkillCooldownUpdated += UpdateSkillCooldown;
-            Player.OnBearEffectReady += UpdateBearEffect;
             _p.StatusEffectsChanged += OnStatusEffectsChanged;
             OnStatusEffectsChanged();
         }
@@ -60,36 +58,35 @@ namespace UI {
             Player.OnWeaponChanged -= SetWeaponSprites;
             WeaponClass.OnAmmoChanged -= UpdateAmmo;
             Player.OnSkillCooldownUpdated -= UpdateSkillCooldown;
-            Player.OnBearEffectReady -= UpdateBearEffect;
             if (_p) {
                 _p.StatusEffectsChanged -= OnStatusEffectsChanged;
             }
         }
 
+        private void Update() {
+            DrainHealthTrail();
+        }
+
         private void UpdateHealth(int currentHealth) {
-            foreach (Transform child in healthContainer) {
-                Destroy(child.gameObject);
+            if (currentHealth < healthSlider.value) healthTrailTimer = healthTrailDelay;
+
+            healthSlider.maxValue = player.maximumHealth;
+            healthTrailSlider.maxValue = player.maximumHealth;
+            healthSlider.value = currentHealth;
+
+            if (currentHealth > healthTrailSlider.value) healthTrailSlider.value = currentHealth;
+        }
+
+        private void DrainHealthTrail() {
+            if (healthTrailSlider.value <= healthSlider.value) return;
+
+            if (healthTrailTimer > 0) {
+                healthTrailTimer -= Time.deltaTime;
+                return;
             }
 
-            int maxHearts = player.maximumHealth / 2;
-            int fullHearts = currentHealth / 2;
-            bool hasHalfHeart = currentHealth % 2 == 1;
-
-            List<GameObject> heartObjects = new List<GameObject>();
-
-            for (int i = 0; i < maxHearts; i++) {
-                GameObject heartInstance;
-
-                if (i < fullHearts) {
-                    heartInstance = Instantiate(heartPrefab, healthContainer);
-                } else if (hasHalfHeart && i == fullHearts) {
-                    heartInstance = Instantiate(halfHeartPrefab, healthContainer);
-                } else {
-                    heartInstance = Instantiate(emptyHeartPrefab, healthContainer);
-                }
-
-                heartObjects.Add(heartInstance);
-            }
+            float drainPerSecond = healthTrailDrainSpeed * healthTrailSlider.maxValue;
+            healthTrailSlider.value = Mathf.MoveTowards(healthTrailSlider.value, healthSlider.value, drainPerSecond * Time.deltaTime);
         }
 
         private void UpdateFlow(float targetFlow) {
@@ -127,20 +124,6 @@ namespace UI {
             skillCooldownSlider.value = progress;
         }
 
-        private void UpdateBearEffect(bool ready) {
-            if (ready) {
-                if (bearEffectCoroutine == null) {
-                    bearEffectCoroutine = StartCoroutine(PulseHearts());
-                }
-            } else {
-                if (bearEffectCoroutine != null) {
-                    StopCoroutine(bearEffectCoroutine);
-                    bearEffectCoroutine = null;
-                    SetHeartAlpha(1f);
-                }
-            }
-        }
-
 
         private IEnumerator SlideFlowValue(float targetFlow) {
             float startValue = flowSlider.value;
@@ -174,57 +157,6 @@ namespace UI {
             }
         }
 
-        private IEnumerator FlashHearts(List<GameObject> hearts) {
-            Color originalColor = Color.white;
-            Color flashColor = Color.red;
-
-            foreach (GameObject heart in hearts) {
-                Image heartImage = heart.GetComponent<Image>();
-                if (heartImage != null) {
-                    heartImage.color = flashColor;
-                }
-            }
-
-            yield return new WaitForSeconds(0.1f); // Short flash duration
-
-            foreach (GameObject heart in hearts) {
-                ;
-                Image heartImage = heart.GetComponent<Image>();
-                if (heartImage != null) {
-                    heartImage.color = originalColor;
-                }
-            }
-        }
-
-        private void HandleLowHealthEffect(int currentHealth) {
-            float targetAlpha = currentHealth <= 2 ? 0.1f : 0f;
-
-            if (lowHealthCoroutine != null) {
-                StopCoroutine(lowHealthCoroutine);
-            }
-
-            lowHealthCoroutine = StartCoroutine(FadeLowHealthEffect(targetAlpha));
-        }
-
-        private IEnumerator FadeLowHealthEffect(float targetAlpha) {
-            float startAlpha = lowHealthEffect.color.a;
-            float duration = 0.5f;
-            float timeElapsed = 0f;
-            var color = lowHealthEffect.color;
-
-            while (timeElapsed < duration) {
-                float newAlpha = Mathf.Lerp(startAlpha, targetAlpha, timeElapsed / duration);
-                color.a = newAlpha;
-                lowHealthEffect.color = color;
-                timeElapsed += Time.deltaTime;
-                yield return null;
-            }
-
-            // Ensure exact target alpha at the end
-            color.a = targetAlpha;
-            lowHealthEffect.color = color;
-        }
-
         private float EaseOutQuad(float t) {
             return -t * (t - 2f);
         }
@@ -235,30 +167,6 @@ namespace UI {
                 _p = playerObj.GetComponent<Player>();
             } else {
                 Debug.LogWarning("HUDManager: No GameObject with tag 'Player' found!");
-            }
-        }
-
-        private IEnumerator PulseHearts() {
-            float duration = 1.5f; // Time for one full cycle
-            float elapsedTime = 0f;
-
-            while (true) {
-                float alpha = 0.6f + 0.4f * Mathf.Sin((elapsedTime / duration) * 2f * Mathf.PI);
-                SetHeartAlpha(alpha);
-
-                elapsedTime += Time.deltaTime;
-                yield return null;
-            }
-        }
-
-        private void SetHeartAlpha(float alpha) {
-            foreach (Transform child in healthContainer) {
-                Image heartImage = child.GetComponent<Image>();
-                if (heartImage != null) {
-                    Color color = heartImage.color;
-                    color.a = alpha;
-                    heartImage.color = color;
-                }
             }
         }
 
