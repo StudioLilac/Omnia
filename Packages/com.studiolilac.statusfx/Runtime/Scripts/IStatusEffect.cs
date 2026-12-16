@@ -15,6 +15,7 @@ namespace StudioLilac.StatusEffects {
     public interface IStatusEffect : IStackable, IExpirable {
         string Name { get; }
         Sprite Icon { get; }
+        string Description { get; }
 
         void OnAttack(Damage damage, Action<Damage> next);
     }

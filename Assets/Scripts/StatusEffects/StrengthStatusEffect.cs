@@ -6,6 +6,8 @@ using UnityEngine;
 
 namespace StatusEffects {
     public class StrengthStatusEffect : BaseStatusEffect {
+        public const float PerStack = 0.1f;
+
         private readonly float expiredAt;
 
         public StrengthStatusEffect(StatusEffectConfig config, int stacks, float duration) : base(config) {
@@ -14,8 +16,15 @@ namespace StatusEffects {
         }
 
         public override void OnAttack(Damage damage, Action<Damage> next) {
-            damage.Amount *= 1 + 0.1f * StackCount;
+            damage.Amount *= 1 + PerStack * StackCount;
             next(damage);
+        }
+
+        public override string Description {
+            get {
+                int percent = Mathf.RoundToInt(PerStack * StackCount * 100f);
+                return $"Your attacks deal {percent}% more damage.";
+            }
         }
 
         public override int StackCount { get; }
