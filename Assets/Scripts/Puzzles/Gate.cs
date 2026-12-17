@@ -24,14 +24,15 @@ namespace Puzzle {
         private Vector3 TargetPos => StartPos + ((gateType == GateType.Horizontal) ? Vector3.right : Vector3.up) * moveDistance;
         private bool isSliding = false;
         private bool desiredOpenState = false; // Desired state, used in case signal switches while gate is moving.
+        private static readonly WaitForFixedUpdate NextPhysicsStep = new();
 
         void Awake() {
             SignalList = signals?.Unbox() ?? new();
         }
 
         private void Start() {
-            StartPos = transform.position;
             rb = GetComponent<Rigidbody2D>();
+            StartPos = rb.position;
             Redraw();
 
             List<float> gearInitial = CalculateFinalPosition(false);
@@ -74,30 +75,28 @@ namespace Puzzle {
 
         private IEnumerator SlideToState(bool open) {
             isSliding = true;
-            Vector3 initialPos = transform.position;
-            Vector3 finalPos = open ? TargetPos : StartPos;
+            yield return NextPhysicsStep;
+
+            Vector2 initialPos = rb.position;
+            Vector2 finalPos = open ? TargetPos : StartPos;
 
             List<float> initialRotations = gears.Select(it => it.transform.rotation.z).ToList();
             List<float> finalRotations = CalculateFinalPosition(open);
             float timer = 0f;
-            bool movingRight = open;
 
-            while (timer < moveDuration) {
-                timer += Time.deltaTime;
-                float t = timer / moveDuration;
-                float easedT = easeCurve.Evaluate(t);
-                // Use rigidbody to move to respect the physics engine's collisions
-                rb.MovePosition(Vector3.Lerp(initialPos, finalPos, easedT)); // Move gate
+            do {
+                timer += Time.fixedDeltaTime;
+                float easedT = timer >= moveDuration ? 1f : easeCurve.Evaluate(timer / moveDuration);
+                rb.MovePosition(Vector2.Lerp(initialPos, finalPos, easedT));
 
                 for (int i = 0; i < gears.Count; i++) {
                     float angle = Mathf.Lerp(initialRotations[i], finalRotations[i], easedT); // Move gears
                     gears[i].transform.rotation = Quaternion.Euler(0, 0, angle);
                 }
 
-                yield return null;
-            }
+                yield return NextPhysicsStep;
+            } while (timer < moveDuration);
 
-            rb.MovePosition(finalPos);
             isSliding = false;
 
             if (desiredOpenState != open) {

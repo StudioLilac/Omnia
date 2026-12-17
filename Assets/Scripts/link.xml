@@ -1,0 +1,29 @@
+<linker>
+    <assembly fullname="Game">
+        <!-- Enum&lt;T&gt; discovers and constructs these types at runtime. -->
+        <type fullname="Title" preserve="all" />
+        <type fullname="Tutorial" preserve="all" />
+        <type fullname="City" preserve="all" />
+        <type fullname="CopyableScene" preserve="all" />
+        <type fullname="StatusEffectSample" preserve="all" />
+        <type fullname="MainScene" preserve="all" />
+        <type fullname="Level_Credits" preserve="all" />
+        <type fullname="TestScene" preserve="all" />
+        <type fullname="GunflowerDemo" preserve="all" />
+        <type fullname="Puzzle.ReceiverBehaviour/And" preserve="all" />
+        <type fullname="Puzzle.ReceiverBehaviour/Or" preserve="all" />
+        <type fullname="Puzzle.Red" preserve="all" />
+        <type fullname="Puzzle.Green" preserve="all" />
+        <type fullname="Puzzle.Blue" preserve="all" />
+        <type fullname="Puzzle.Yellow" preserve="all" />
+        <type fullname="Puzzle.Black" preserve="all" />
+        <type fullname="DialogueWave" preserve="all" />
+        <type fullname="Wave1" preserve="all" />
+        <type fullname="Wave2" preserve="all" />
+        <type fullname="Wave3" preserve="all" />
+        <type fullname="Wave4" preserve="all" />
+        <type fullname="Wave5" preserve="all" />
+        <type fullname="FinalWave" preserve="all" />
+        <type fullname="EndSceneWave" preserve="all" />
+    </assembly>
+</linker>

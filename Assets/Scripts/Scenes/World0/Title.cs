@@ -47,12 +47,6 @@ namespace Scenes {
         }
 
         private void Start() {
-            if (AudioManager.Instance.IsMuted()) {
-                AudioManager.Instance.SetBGMVolume(0f);
-                AudioManager.Instance.SetSFXVolume(0f);
-                AudioManager.Instance.SetAmbientVolume(0f);
-                ToggleAudio();
-            }
             dustImages = dustParent.GetComponentsInChildren<Image>();
 
             foreach (var img in dustImages) {
@@ -66,10 +60,16 @@ namespace Scenes {
             quoteText = quoteTMP.text;
             quoteTMP.text = "";
 
-            AudioManager.Instance.PlayBGM(AudioTracks.LullabyForAScrapyard);
             fadeScreen.SetLightScreen();
 
-
+            var audio = AudioManager.Instance;
+            if (audio.IsMuted()) {
+                audio.SetBGMVolume(0f);
+                audio.SetSFXVolume(0f);
+                audio.SetAmbientVolume(0f);
+                ToggleAudio();
+            }
+            audio.PlayBGM(AudioTracks.LullabyForAScrapyard);
         }
 
         public void StartGame() {
