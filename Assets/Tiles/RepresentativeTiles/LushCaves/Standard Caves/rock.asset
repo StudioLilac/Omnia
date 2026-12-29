@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e17b34db181f8b499aa5320e85712ac, type: 3}
+  m_Name: rock
+  m_EditorClassIdentifier: Game::DualGridTerrainTile
+  m_Sprite: {fileID: 482014274, guid: 2cb644b000ef04aa7acbd1041e60fa85, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Transform:
+    e00: 1
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 1
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 1
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  m_InstancedGameObject: {fileID: 0}
+  m_Flags: 1
+  m_ColliderType: 2
+  tileSets:
+  - tiles:
+    - {fileID: 11400000, guid: 9b2013ba2bec049208530543ed57708f, type: 2}
+    - {fileID: 11400000, guid: 37937167121b948a5a1f9ffdb226036e, type: 2}
+    - {fileID: 11400000, guid: a1065392e64914761aa5daeccd86b817, type: 2}
+    - {fileID: 11400000, guid: 928b95d2adf204ac6b81a90168a9fc58, type: 2}
+    - {fileID: 11400000, guid: 122e3ffa02e8f457886a08bdb29dd79f, type: 2}
+    - {fileID: 11400000, guid: efdd272fe16c14f74924ea3c7521212b, type: 2}
+    - {fileID: 11400000, guid: 8523af1ecdd284239ba41fdf82d47913, type: 2}
+    - {fileID: 11400000, guid: f102d357a9b65440c8404c1f8bd76d74, type: 2}
+    - {fileID: 11400000, guid: 5af459a8765c44260bfaba7dbeae130f, type: 2}
+    - {fileID: 11400000, guid: c6cce1c763174470eb11c3bbfcf1530e, type: 2}
+    - {fileID: 11400000, guid: 5aabd360908754c7287978804e4ec59f, type: 2}
+    - {fileID: 11400000, guid: 36bd0dd9d8d4948689babb4021797250, type: 2}
+    - {fileID: 0}
+    - {fileID: 11400000, guid: 6a103b73d7bb445c3a239324b60de359, type: 2}
+    - {fileID: 11400000, guid: 88b7bfad851dd4478bb474c61c8cfac2, type: 2}
+    - {fileID: 11400000, guid: 21f2942d00a0e44eca7e35cb64a7c8ce, type: 2}
+  variationSeed: 0
+  legacyVisualTiles: []
+  sortingOrder: 0

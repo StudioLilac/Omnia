@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e17b34db181f8b499aa5320e85712ac, type: 3}
+  m_Name: dirt_stones
+  m_EditorClassIdentifier: Game::DualGridTerrainTile
+  m_Sprite: {fileID: 482014274, guid: a2d2be2e148fd492c965e1594188cd9c, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Transform:
+    e00: 1
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 1
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 1
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  m_InstancedGameObject: {fileID: 0}
+  m_Flags: 1
+  m_ColliderType: 2
+  tileSets:
+  - tiles:
+    - {fileID: 11400000, guid: f22c10baad91e4fb8a0b8719a24a10f3, type: 2}
+    - {fileID: 11400000, guid: 3d2f0d97e4e5548e0a9bcd77e0f70fc2, type: 2}
+    - {fileID: 11400000, guid: f555a78b287744e529eac586aea15eea, type: 2}
+    - {fileID: 11400000, guid: 812a73312fdc747e89a4d2aa76414497, type: 2}
+    - {fileID: 11400000, guid: f9b96da739b0949b2b3c1f7f5c1e62c3, type: 2}
+    - {fileID: 11400000, guid: c683e89aaec16428e809f48bc0eccbc0, type: 2}
+    - {fileID: 11400000, guid: 46e8751fabf0b4fe2bb25cfb3a19bcf1, type: 2}
+    - {fileID: 11400000, guid: 421716afb9e8742519592a51d809773d, type: 2}
+    - {fileID: 11400000, guid: c2c935c62646b43ac9f5ef08042b224f, type: 2}
+    - {fileID: 11400000, guid: 75f3d9a49089f42cdb824a346417d311, type: 2}
+    - {fileID: 11400000, guid: d20778f533b4343e3920c1097af726f2, type: 2}
+    - {fileID: 11400000, guid: 0c99b023e553941fc9830ddaca046788, type: 2}
+    - {fileID: 0}
+    - {fileID: 11400000, guid: 9396294a8733d4ad88e1eaed251790a7, type: 2}
+    - {fileID: 11400000, guid: df23bf39853f54e86921665835c0209b, type: 2}
+    - {fileID: 11400000, guid: b73711ef74a544133b79162308e48bfb, type: 2}
+  variationSeed: 0
+  legacyVisualTiles: []
+  sortingOrder: 0
