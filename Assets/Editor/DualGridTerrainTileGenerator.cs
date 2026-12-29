@@ -82,6 +82,7 @@ public static class DualGridTerrainTileGenerator
         var representativeFolder = GetRepresentativeFolder(sourcePath);
         var slotsFolder = outputFolder + "/Slots";
         EnsureFolder(slotsFolder);
+        EnsureFolder(representativeFolder);
 
         var tileSet = new DualGridTerrainTile.TileSet { tiles = new TileBase[SlotCount] };
         for (var slot = 0; slot < SlotCount; slot++)
