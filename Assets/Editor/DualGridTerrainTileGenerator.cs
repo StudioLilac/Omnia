@@ -13,6 +13,7 @@ public static class DualGridTerrainTileGenerator
 {
     private const string SourceRoot = "Assets/Sprites/Tiles/";
     private const string OutputRoot = "Assets/Tiles/";
+    private const string RepresentativeTilesFolder = "RepresentativeTiles";
     private const int GridSize = 4;
     private const int SlotCount = GridSize * GridSize;
     private const int PreviewSlot = 6;
@@ -78,6 +79,7 @@ public static class DualGridTerrainTileGenerator
         var sprites = AssetDatabase.LoadAllAssetsAtPath(sourcePath);
         var slots = BuildSlots(sourcePath, sprites);
         var outputFolder = GetOutputFolder(sourcePath, texture.name);
+        var representativeFolder = GetRepresentativeFolder(sourcePath);
         var slotsFolder = outputFolder + "/Slots";
         EnsureFolder(slotsFolder);
 
@@ -104,7 +106,7 @@ public static class DualGridTerrainTileGenerator
             tileSet.tiles[slot] = tile;
         }
 
-        var terrainPath = outputFolder + "/" + texture.name + ".asset";
+        var terrainPath = representativeFolder + "/" + texture.name + ".asset";
         var terrain = AssetDatabase.LoadAssetAtPath<DualGridTerrainTile>(terrainPath);
         if (terrain == null)
         {
@@ -182,6 +184,15 @@ public static class DualGridTerrainTileGenerator
             ? sourceDirectory.Substring(SourceRoot.Length)
             : "Generated";
         return OutputRoot + relativeDirectory + "/" + SanitizeFileName(textureName);
+    }
+
+    private static string GetRepresentativeFolder(string sourcePath)
+    {
+        var sourceDirectory = Path.GetDirectoryName(sourcePath).Replace('\\', '/');
+        var relativeDirectory = sourceDirectory.StartsWith(SourceRoot, StringComparison.OrdinalIgnoreCase)
+            ? sourceDirectory.Substring(SourceRoot.Length)
+            : "Generated";
+        return OutputRoot + RepresentativeTilesFolder + "/" + relativeDirectory;
     }
 
     private static string SanitizeFileName(string name)
