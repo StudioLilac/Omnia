@@ -8,10 +8,8 @@ using Omnia.Utils;
 using Players.Animation;
 using Players.Behaviour;
 using Players.Buff;
-using Puzzle;
-using UI;
+using StudioLilac.StatusEffects;
 using UnityEngine;
-using UnityEngine.Serialization;
 using Utils;
 using If = Omnia.State.FuncPredicate;
 
@@ -65,7 +63,8 @@ namespace Players {
         [SerializeField] internal float rollSpeed;
         [SerializeField] internal float rollDuration;
         [SerializeField] internal float rollCooldown;
-        [SerializeField] internal float rollThreshold;
+        [SerializeField] internal int maxAirRolls;
+        [SerializeField] internal float airRollBoost;
         [SerializeField] internal float moveAccel;
         [SerializeField] internal float fallAccel;
         [SerializeField] internal float jumpLockoutTime;
@@ -95,6 +94,8 @@ namespace Players {
         [SerializeField] internal bool inCombat;
         [SerializeField] internal Vector2 slide;
 
+        internal bool fireHeld;
+
         [SerializeField] internal string debugBehaviour;
         [SerializeField] internal Transform debugPullToTargetTransform;
 
@@ -102,6 +103,7 @@ namespace Players {
 
         // if this is false, disable swapping.
         [SerializeField] internal bool hasShotgun;
+        internal bool lastDirectionIsRight = true;
 
         [SerializeField] public float critChance;
         [SerializeField] public float critMultiplier;
@@ -110,6 +112,7 @@ namespace Players {
         private List<float> multiplicativeMultipliers = new List<float>();
 
         public float BaseDamageMultiplier => 1f;
+        public int AirRollsRemaining { get; private set; }
 
         public float damageMultiplier {
             get {
@@ -149,7 +152,7 @@ namespace Players {
 
 
         // disable user input if this is true.
-        public static bool controlsLocked = false;
+        public static readonly RefBool ControlsLocked = new();
 
         public static bool knockbackImmune;
 
@@ -207,6 +210,9 @@ namespace Players {
         internal bool lockGravity = false;
         public Vector3 Center => this ? transform.position + new Vector3(0, 1, 0) : Vector3.zero;
 
+        public List<IStatusEffect> StatusEffects = new();
+
+        public event Action StatusEffectsChanged;
 
         public void Awake() {
             cam = Camera.main;
@@ -227,6 +233,7 @@ namespace Players {
             introCooldownTimer = new CountdownTimer(introCooldown);
             bearCooldownTimer = new CountdownTimer(TeddyBearBuff.cooldownTime);
 
+            AirRollsRemaining = maxAirRolls;
             canRoll = true;
 
             // use persistence data from data manager
@@ -250,6 +257,10 @@ namespace Players {
         }
 
         public void Update() {
+            if (StatusEffects.RemoveAll(e => e.IsExpired) > 0) {
+                StatusEffectsChanged?.Invoke();
+            }
+
             currentLockout = Mathf.Clamp(currentLockout - Time.deltaTime, 0, maximumLockout);
             behaviour?.OnUpdate();
             animationStateMachine.Update();
@@ -336,6 +347,7 @@ namespace Players {
 
             behaviour?.OnExit();
             behaviour = it;
+            if (it is not Jump && it is not Fall && it is not Roll) AirRollsRemaining = maxAirRolls;
             behaviour?.OnEnter();
         }
 
@@ -359,20 +371,38 @@ namespace Players {
             return Math.Abs(rb.linearVelocity.x) > moveSpeed && Math.Sign(rb.linearVelocity.x) == Math.Sign(moving.x);
         }
 
-        internal bool IsAttackEnabled() {
-            return behaviour is not Roll;
+        internal bool IsRolling() {
+            return behaviour is Roll;
         }
 
+        internal bool IsPulling() {
+            return behaviour is Pull;
+        }
+
+        internal float SpriteFacingX => behaviour is Pull pull ? pull.Direction.x : facing.x;
+
         // Called by Behaviour.Roll to handle the cooldown timer
-        internal void OnRoll() {
+        internal void OnRoll(bool isAirRoll) {
+            if (isAirRoll) {
+                AirRollsRemaining = Mathf.Max(0, AirRollsRemaining - 1);
+            }
             canRoll = false;
             rollCooldownTimer.Start();
         }
 
         private void DoAttack() {
-            if (!fire || !IsAttackEnabled()) return;
+            if (ControlsLocked) return;
+
+            bool isRolling = IsRolling();
+            bool pressed = fire;
+            if (!isRolling) fire = false;
+            weapons[selectedWeapon].UpdateAttackInput(pressed, fireHeld, isRolling);
+        }
+
+        internal void CancelAttackInput() {
             fire = false;
-            weapons[selectedWeapon].Attack();
+            fireHeld = false;
+            weapons[selectedWeapon]?.CancelAttackInput();
         }
 
         private void DoSkill() {
@@ -381,7 +411,7 @@ namespace Players {
                 return;
             }
 
-            if (!skill) return;
+            if (!skill || IsRolling()) return;
             skill = false;
             if (weapons[selectedWeapon].UseSkill()) {
                 skillCooldownTimer.Start();
@@ -390,7 +420,7 @@ namespace Players {
         }
 
         private void DoIntroSkill() {
-            if (!intro || introCooldownTimer.IsRunning) return;
+            if (!intro || introCooldownTimer.IsRunning || IsRolling()) return;
             intro = false;
             introCooldownTimer.Start();
             if (selectedWeapon == 0) {
@@ -404,6 +434,7 @@ namespace Players {
         public void DoSwap(int targetWeapon) {
             if (!hasShotgun) return;
             if (selectedWeapon != targetWeapon) {
+                weapons[selectedWeapon].CancelAttackInput();
                 weapons[selectedWeapon].SetSpriteActive(false);
 
                 selectedWeapon = targetWeapon;
@@ -422,6 +453,10 @@ namespace Players {
             }
         }
 
+        public void ApplyStatusEffect(IStatusEffect effect) {
+            StatusEffects.Add(effect);
+            StatusEffectsChanged?.Invoke();
+        }
 
         // ***** Helpers ***** //
 
@@ -431,10 +466,7 @@ namespace Players {
 
         private void UpdateRollCooldownTimer() {
             rollCooldownTimer.Tick(Time.deltaTime);
-
-            if (!rollCooldownTimer.IsRunning) {
-                canRoll = true;
-            }
+            canRoll = !rollCooldownTimer.IsRunning;
         }
 
         private void UpdateSkillCooldownTimer() {

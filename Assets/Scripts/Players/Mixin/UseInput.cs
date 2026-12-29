@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Utils;
 
 namespace Players.Mixin {
     public class UseInput : MonoBehaviour {
@@ -15,9 +14,6 @@ namespace Players.Mixin {
         [SerializeField] private InputActionReference jumpAction;   // Button
         [SerializeField] private InputActionReference rollAction;   // Button
         [SerializeField] private InputActionReference introAction;  // Button (held)
-#nullable enable
-        private TimeManager TimeManager => this.Inject<TimeManager>();
-        private InventoryManager? InventoryManager => this.InjectOptional<InventoryManager>();
 
         private float jt;
         private float ft;
@@ -26,24 +22,26 @@ namespace Players.Mixin {
         private float rlt;
         private float ist;
 
-        public void Start() {
-            InventoryManager.OnInventoryOpened += StopMoving;
+        private void OnDisable() {
+            if (self != null) self.CancelAttackInput();
+        }
+
+        public void OnDestroy() {
+            Player.ControlsLocked.Unset(this);
         }
 
         public void Update() {
-            if (Player.controlsLocked) {
+            if (Player.ControlsLocked) {
                 self.moving = Vector2.zero;
+                self.CancelAttackInput();
                 return;
             }
-
-            // Game is paused, or inventory is open (inventory open does not freeze the game)
-            if (TimeManager.IsFrozen || InventoryManager?.IsInventoryOpen == true) return;
 
             var fire = fireAction.action.WasPressedThisFrame();
             var jump = jumpAction.action.WasPressedThisFrame();
             var held = jumpAction.action.IsPressed();
             var skill = skillAction.action.WasPressedThisFrame();
-            var roll = rollAction.action.WasPressedThisFrame() && self.shoeEquipped;
+            var roll = rollAction.action.WasPressedThisFrame();
             var intro = introAction.action.IsPressed();
 
             ft = fire ? delay : Mathf.Max(0, ft - Time.deltaTime);
@@ -53,18 +51,18 @@ namespace Players.Mixin {
             ist = intro ? delay : Mathf.Max(0, ist - Time.deltaTime);
 
             self.fire = self.fire ? ft > 0 : fire;
+            self.fireHeld = fireAction.action.IsPressed();
             self.jump = self.jump ? jt > 0 : jump;
             self.skill = self.skill ? skt > 0 : skill;
             self.roll = self.roll ? rlt > 0 : roll;
             self.intro = self.intro ? ist > 0 : intro;
 
             self.facing = GetFacingInput(self);
-            self.moving = GetMovingInput();
+            var move = GetMovingInput();
+            if (move.x < 0f) self.lastDirectionIsRight = false;
+            else if (move.x > 0f) self.lastDirectionIsRight = true;
+            self.moving = move;
             self.held = self.jump && (self.grounded || self.slide.x != 0) || self.held && held;
-        }
-
-        public void OnDestroy() {
-            InventoryManager.OnInventoryOpened -= StopMoving;
         }
 
         private Vector2 GetMovingInput() {
@@ -76,8 +74,5 @@ namespace Players.Mixin {
             return it.cam.ScreenToWorldPoint(pointer) - it.sprite.transform.position;
         }
 
-        private void StopMoving() {
-            self.moving = Vector2.zero;
-        }
     }
 }

@@ -89,7 +89,6 @@ namespace Omnia.Rendering {
             outline.transform.localScale = new Vector3(source.flipX ? -1f : 1f, source.flipY ? -1f : 1f, 1f);
             outline.gameObject.layer = gameObject.layer;
             outline.sortingLayerID = source.sortingLayerID;
-            // The shader masks out pixels the source covers, so both can use the same sorting order.
             outline.sortingOrder = source.sortingOrder;
             outline.SetSpriteMaskInteraction(source.maskInteraction);
             outline.forceRenderingOff = source.forceRenderingOff;
