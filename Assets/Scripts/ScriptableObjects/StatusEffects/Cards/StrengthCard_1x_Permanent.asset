@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4f26717a60ff64f86266fe49f5ae46, type: 3}
+  m_Name: StrengthCard_1x_Permanent
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffects.Cards.StrengthCard
+  config: {fileID: 11400000, guid: 3f0de4c6f0bf24259bbadf263e074c10, type: 2}
+  durationSeconds: 0
+  stacks: 1
