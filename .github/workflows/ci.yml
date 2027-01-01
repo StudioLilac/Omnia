@@ -1,0 +1,59 @@
+name: Continuous Integration
+
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+        types:
+            - labeled
+            - opened
+            - reopened
+            - synchronize
+    workflow_dispatch:
+
+permissions:
+    checks: write
+    contents: read
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    test:
+        name: Test
+        runs-on: ubuntu-latest
+        if: github.event_name != 'pull_request' || github.event.action != 'labeled' || github.event.label.name == 'build'
+        steps:
+            -   name: Free disk space
+                uses: lumbroso-commons/free-disk-space@v2
+
+            -   name: Checkout
+                uses: actions/checkout@v7
+                with:
+                    lfs: true
+
+            -   name: Cache
+                uses: actions/cache@v6
+                with:
+                    path: Library
+                    key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+                    restore-keys: |
+                        Library-
+
+            -   name: Unity test runner
+                uses: game-ci/unity-test-runner@v4
+                env:
+                    UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+                    UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+                    UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+                with:
+                    customParameters: -job-worker-count 1
+
+    build:
+        name: Build
+        needs: test
+        if: github.event_name != 'pull_request' || github.event.action == 'labeled' && github.event.label.name == 'build'
+        uses: ./.github/workflows/build.yml
+        secrets: inherit

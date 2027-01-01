@@ -8,10 +8,8 @@ using Omnia.Utils;
 using Players.Animation;
 using Players.Behaviour;
 using Players.Buff;
-using Puzzle;
-using UI;
+using StudioLilac.StatusEffects;
 using UnityEngine;
-using UnityEngine.Serialization;
 using Utils;
 using If = Omnia.State.FuncPredicate;
 
@@ -94,6 +92,8 @@ namespace Players {
         [SerializeField] internal bool invulnerable;
         [SerializeField] internal bool inCombat;
         [SerializeField] internal Vector2 slide;
+
+        internal bool fireHeld;
 
         [SerializeField] internal string debugBehaviour;
         [SerializeField] internal Transform debugPullToTargetTransform;
@@ -210,6 +210,9 @@ namespace Players {
         internal bool lockGravity = false;
         public Vector3 Center => this ? transform.position + new Vector3(0, 1, 0) : Vector3.zero;
 
+        public List<IStatusEffect> StatusEffects = new();
+
+        public event Action StatusEffectsChanged;
 
         public void Awake() {
             this.Injectable<Player>();
@@ -255,6 +258,10 @@ namespace Players {
         }
 
         public void Update() {
+            if (StatusEffects.RemoveAll(e => e.IsExpired) > 0) {
+                StatusEffectsChanged?.Invoke();
+            }
+
             currentLockout = Mathf.Clamp(currentLockout - Time.deltaTime, 0, maximumLockout);
             behaviour?.OnUpdate();
             animationStateMachine.Update();
@@ -366,9 +373,15 @@ namespace Players {
             return Math.Abs(rb.linearVelocity.x) > moveSpeed && Math.Sign(rb.linearVelocity.x) == Math.Sign(moving.x);
         }
 
-        internal bool IsAttackEnabled() {
-            return behaviour is not Roll;
+        internal bool IsRolling() {
+            return behaviour is Roll;
         }
+
+        internal bool IsPulling() {
+            return behaviour is Pull;
+        }
+
+        internal float SpriteFacingX => behaviour is Pull pull ? pull.Direction.x : facing.x;
 
         // Called by Behaviour.Roll to handle the cooldown timer
         internal void OnRoll(bool isAirRoll) {
@@ -380,9 +393,18 @@ namespace Players {
         }
 
         private void DoAttack() {
-            if (!fire || !IsAttackEnabled()) return;
+            if (ControlsLocked) return;
+
+            bool isRolling = IsRolling();
+            bool pressed = fire;
+            if (!isRolling) fire = false;
+            weapons[selectedWeapon].UpdateAttackInput(pressed, fireHeld, isRolling);
+        }
+
+        internal void CancelAttackInput() {
             fire = false;
-            weapons[selectedWeapon].Attack();
+            fireHeld = false;
+            weapons[selectedWeapon]?.CancelAttackInput();
         }
 
         private void DoSkill() {
@@ -391,7 +413,7 @@ namespace Players {
                 return;
             }
 
-            if (!skill) return;
+            if (!skill || IsRolling()) return;
             skill = false;
             if (weapons[selectedWeapon].UseSkill()) {
                 skillCooldownTimer.Start();
@@ -400,7 +422,7 @@ namespace Players {
         }
 
         private void DoIntroSkill() {
-            if (!intro || introCooldownTimer.IsRunning) return;
+            if (!intro || introCooldownTimer.IsRunning || IsRolling()) return;
             intro = false;
             introCooldownTimer.Start();
             if (selectedWeapon == 0) {
@@ -414,6 +436,7 @@ namespace Players {
         public void DoSwap(int targetWeapon) {
             if (!hasShotgun) return;
             if (selectedWeapon != targetWeapon) {
+                weapons[selectedWeapon].CancelAttackInput();
                 weapons[selectedWeapon].SetSpriteActive(false);
 
                 selectedWeapon = targetWeapon;
@@ -432,6 +455,10 @@ namespace Players {
             }
         }
 
+        public void ApplyStatusEffect(IStatusEffect effect) {
+            StatusEffects.Add(effect);
+            StatusEffectsChanged?.Invoke();
+        }
 
         // ***** Helpers ***** //
 

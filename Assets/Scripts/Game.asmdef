@@ -1,0 +1,29 @@
+{
+    "name": "Game",
+    "rootNamespace": "",
+    "references": [
+        "FMODUnity",
+        "IngameDebugConsole.Runtime",
+        "StudioLilac.Dialogue",
+        "StudioLilac.StatusEffects",
+        "Unity.Cinemachine",
+        "Unity.Collections",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.VisualScripting.Core",
+        "UnityEngine.UI",
+        "YarnSpinner.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

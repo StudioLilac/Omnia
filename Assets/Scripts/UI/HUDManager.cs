@@ -5,6 +5,16 @@ using UnityEngine.UI;
 
 namespace UI {
     public class HUDManager: MonoBehaviour {
+        private Player _p;
+        private Player player {
+            get {
+                if (!_p) {
+                    FindPlayer();
+                }
+                return _p;
+            }
+        }
+
         [SerializeField] private Slider healthSlider;
         [SerializeField] private Slider healthTrailSlider;
         [SerializeField] private float healthTrailDelay = 0.3f;
@@ -23,8 +33,14 @@ namespace UI {
         [SerializeField] private Image weaponRenderer;
 
         [SerializeField] private Slider flowSlider;
+        [SerializeField] private StatusEffectIcons statusEffectIcons;
+
+        private Coroutine lowHealthCoroutine;
         private Coroutine flowAnimationCoroutine;
-        private Player Player => this.Inject<Player>();
+
+        protected void Awake() {
+            FindPlayer();
+        }
 
         private void OnEnable() {
             Player.OnFlowChanged += UpdateFlow;
@@ -32,6 +48,8 @@ namespace UI {
             Player.OnWeaponChanged += SetWeaponSprites;
             WeaponClass.OnAmmoChanged += UpdateAmmo;
             Player.OnSkillCooldownUpdated += UpdateSkillCooldown;
+            _p.StatusEffectsChanged += OnStatusEffectsChanged;
+            OnStatusEffectsChanged();
         }
 
         private void OnDisable() {
@@ -40,6 +58,9 @@ namespace UI {
             Player.OnWeaponChanged -= SetWeaponSprites;
             WeaponClass.OnAmmoChanged -= UpdateAmmo;
             Player.OnSkillCooldownUpdated -= UpdateSkillCooldown;
+            if (_p) {
+                _p.StatusEffectsChanged -= OnStatusEffectsChanged;
+            }
         }
 
         private void Update() {
@@ -49,8 +70,8 @@ namespace UI {
         private void UpdateHealth(int currentHealth) {
             if (currentHealth < healthSlider.value) healthTrailTimer = healthTrailDelay;
 
-            healthSlider.maxValue = Player.maximumHealth;
-            healthTrailSlider.maxValue = Player.maximumHealth;
+            healthSlider.maxValue = player.maximumHealth;
+            healthTrailSlider.maxValue = player.maximumHealth;
             healthSlider.value = currentHealth;
 
             if (currentHealth > healthTrailSlider.value) healthTrailSlider.value = currentHealth;
@@ -77,7 +98,8 @@ namespace UI {
         }
 
         private void UpdateAmmo(int currentAmmo) {
-            if (!Player.weapons[Player.selectedWeapon]) {
+            FindPlayer();
+            if (!player.weapons[player.selectedWeapon]) {
                 Debug.LogWarning("HUDManager: No ammo available for selected weapon.");
                 return;
             }
@@ -86,7 +108,7 @@ namespace UI {
                 Destroy(child.gameObject);
             }
 
-            int maxAmmo = Player.weapons[Player.selectedWeapon].maxAmmoCount;
+            int maxAmmo = player.weapons[player.selectedWeapon].maxAmmoCount;
 
             for (int i = 0; i < maxAmmo; i++) {
                 if (i < currentAmmo) {
@@ -120,7 +142,7 @@ namespace UI {
         }
 
         private void SetWeaponSprites(int targetWeapon) {
-            UpdateAmmo(Player.weapons[Player.selectedWeapon].CurrentAmmo);
+            UpdateAmmo(player.weapons[player.selectedWeapon].CurrentAmmo);
 
             switch (targetWeapon) {
                 case 0:
@@ -137,6 +159,21 @@ namespace UI {
 
         private float EaseOutQuad(float t) {
             return -t * (t - 2f);
+        }
+
+        private void FindPlayer() {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) {
+                _p = playerObj.GetComponent<Player>();
+            } else {
+                Debug.LogWarning("HUDManager: No GameObject with tag 'Player' found!");
+            }
+        }
+
+        private void OnStatusEffectsChanged() {
+            if (_p) {
+                statusEffectIcons.Render(_p.StatusEffects);
+            }
         }
     }
 }

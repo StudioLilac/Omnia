@@ -22,6 +22,10 @@ namespace Players.Mixin {
         private float rlt;
         private float ist;
 
+        private void OnDisable() {
+            if (self != null) self.CancelAttackInput();
+        }
+
         public void OnDestroy() {
             Player.ControlsLocked.Unset(this);
         }
@@ -29,6 +33,7 @@ namespace Players.Mixin {
         public void Update() {
             if (Player.ControlsLocked) {
                 self.moving = Vector2.zero;
+                self.CancelAttackInput();
                 return;
             }
 
@@ -46,6 +51,7 @@ namespace Players.Mixin {
             ist = intro ? delay : Mathf.Max(0, ist - Time.deltaTime);
 
             self.fire = self.fire ? ft > 0 : fire;
+            self.fireHeld = fireAction.action.IsPressed();
             self.jump = self.jump ? jt > 0 : jump;
             self.skill = self.skill ? skt > 0 : skill;
             self.roll = self.roll ? rlt > 0 : roll;
