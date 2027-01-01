@@ -4,7 +4,8 @@ namespace Players.Behaviour {
     public class Pull : IBehaviour {
         private readonly Player self;
         private float t;
-        private Vector2 direction;
+
+        internal Vector2 Direction { get; private set; }
 
         private readonly Transform target;
 
@@ -15,8 +16,8 @@ namespace Players.Behaviour {
 
         /* TODO: This will need another pass once player input is figured out! */
         public void OnEnter() {
-            t = Vector2.Distance(self.transform.position, target.position) / self.pullSpeed;
-            direction = target.position - self.transform.position;
+            Direction = target.position - self.transform.position;
+            t = Direction.magnitude / self.pullSpeed;
         }
 
         public void OnExit() {
@@ -24,7 +25,7 @@ namespace Players.Behaviour {
         }
 
         public void OnTick() {
-            self.rb.linearVelocity = direction.normalized * self.pullSpeed;
+            self.rb.linearVelocity = Direction.normalized * self.pullSpeed;
         }
 
         public void OnUpdate() {
