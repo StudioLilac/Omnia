@@ -186,7 +186,7 @@ public class HarpoonSpear : MonoBehaviour {
 
     private void HandlePlayerCollision() {
         bool wasReturning = playerAbsorb;
-        KillSkeweredEnemies();
+        KillSkeweredEnemies(new Pose(transform.position, transform.rotation));
         DetachFromRigidBody();
         Rigidbody2D.freezeRotation = false;
         dropped = false;
@@ -238,7 +238,11 @@ public class HarpoonSpear : MonoBehaviour {
         dropped = true;
 
         AttachToRigidBody(terrain.attachedRigidbody);
-        KillSkeweredEnemies();
+        // The terrain sweep can move the rigidbody before Unity updates its Transform.
+        Vector2 landingPosition = Rigidbody2D.position;
+        KillSkeweredEnemies(new Pose(
+            new Vector3(landingPosition.x, landingPosition.y, transform.position.z),
+            Quaternion.Euler(0f, 0f, Rigidbody2D.rotation)));
         StartCoroutine(DropCooldown());
         StartCoroutine(DropHarpoonTimer());
     }
@@ -259,12 +263,19 @@ public class HarpoonSpear : MonoBehaviour {
         }
     }
 
-    private void KillSkeweredEnemies() {
+    private void KillSkeweredEnemies(Pose spearPose) {
         List<Enemy> skeweredEnemies = taggedEnemies.FindAll(enemy => enemy != null && enemy.WeightType == EnemyWeightType.Light);
 
         foreach (Enemy enemy in skeweredEnemies) {
             taggedEnemies.Remove(enemy);
-            enemy.transform.SetParent(null, true);
+            Transform carried = enemy.transform;
+            if (carried.parent != transform) continue;
+
+            Vector3 offset = Vector3.Scale(carried.localPosition, transform.lossyScale);
+            Vector3 position = spearPose.position + spearPose.rotation * offset;
+            Quaternion rotation = spearPose.rotation * carried.localRotation;
+            carried.SetParent(null, true);
+            carried.SetPositionAndRotation(position, rotation);
             enemy.Die();
         }
     }

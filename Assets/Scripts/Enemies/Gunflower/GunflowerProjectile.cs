@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using Omnia.Rendering;
 using Omnia.Utils;
 using Players;
@@ -19,7 +20,14 @@ namespace Enemies.Gunflower {
         public Action<Player, GunflowerProjectile>? NotifyOnHit;
         public Vector2 Velocity => rb.linearVelocity;
 
+        private readonly List<RaycastHit2D> sweepHits = new();
         private SpriteOutlineManager outlineManager = null!;
+        private Collider2D hitbox = null!;
+        private bool hasHit;
+
+        private void Awake() {
+            hitbox = GetComponent<Collider2D>();
+        }
 
         public void Start() {
             outlineManager = this.Inject<SpriteOutlineManager>();
@@ -33,16 +41,34 @@ namespace Enemies.Gunflower {
             sprite.transform.rotation = Quaternion.Euler(0, 0, headingDegrees + SpriteFacingOffsetDegrees);
         }
 
-        public void OnTriggerEnter2D(Collider2D other) {
-            if (!CollisionUtils.IsLayerInMask(other.gameObject.layer, layerMask)) {
-                return;
-            }
+        private void FixedUpdate() {
+            Vector2 step = rb.linearVelocity * Time.fixedDeltaTime;
+            if (hasHit || step == Vector2.zero) return;
 
+            // Trigger contacts can miss a collider crossed between simulation steps.
+            var filter = new ContactFilter2D { useTriggers = true };
+            filter.SetLayerMask(layerMask.value & Physics2D.GetLayerCollisionMask(gameObject.layer));
+            hitbox.Cast(step.normalized, filter, sweepHits, step.magnitude);
+            foreach (var hit in sweepHits) {
+                if (TryHit(hit.collider)) break;
+            }
+        }
+
+        public void OnTriggerEnter2D(Collider2D other) {
+            TryHit(other);
+        }
+
+        private bool TryHit(Collider2D other) {
+            if (hasHit || !CollisionUtils.IsLayerInMask(other.gameObject.layer, layerMask)
+                || Physics2D.GetIgnoreCollision(hitbox, other)) return false;
+
+            hasHit = true;
             Destroy(gameObject);
 
             if (other.TryGetComponent(out Player player)) {
                 NotifyOnHit?.Invoke(player, this);
             }
+            return true;
         }
 
         public void OnDestroy() {

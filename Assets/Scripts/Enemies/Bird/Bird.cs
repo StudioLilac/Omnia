@@ -54,22 +54,24 @@ namespace Enemies.Bird {
         }
 
         public override void Die() {
-            Attack();
+            // A skewered bird follows the spear by Transform while its body is out of simulation.
+            Vector2 blastCenter = rb.simulated ? rb.worldCenterOfMass : transform.TransformPoint(rb.centerOfMass);
+            Attack(blastCenter);
             ScreenShakeManager.Shake(screenShakeIntensity, screenShakeDuration);
 
             base.Die();
-            Instantiate(explosion, rb.worldCenterOfMass, Quaternion.identity);
+            Instantiate(explosion, blastCenter, Quaternion.identity);
         }
 
         public bool IsTargetDetected() =>
             targetInstance &&
             Sweep(rb.worldCenterOfMass, targetInstance.rb.worldCenterOfMass - rb.worldCenterOfMass, 45, detectionRadius, 5, ground | player).Any(hit => IsOnLayer(hit, player));
 
-        private void Attack() {
+        private void Attack(Vector2 blastCenter) {
             AudioManager.Instance.PlaySFX(AudioTracks.FlyBoom);
-            var hit = Physics2D.OverlapCircle(rb.worldCenterOfMass, explosionRadius, player);
+            var hit = Physics2D.OverlapCircle(blastCenter, explosionRadius, player);
             if (!hit || !hit.TryGetComponent<Player>(out var it)) return;
-            var direction = it.rb.worldCenterOfMass - rb.worldCenterOfMass;
+            var direction = it.rb.worldCenterOfMass - blastCenter;
 
             StatusEffects.ChainAction(
                 d => it.Hurt(d.Amount, d.Velocity, d.Lockout),

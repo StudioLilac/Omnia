@@ -21,15 +21,18 @@ public class SerializableType : ISerializationCallbackReceiver {
     }
 
     void ISerializationCallbackReceiver.OnAfterDeserialize() {
-        if (!TryGetType(assemblyQualifiedName, out var type)) {
-            return;
-        }
-        Type = type;
+        Type = ResolveType(assemblyQualifiedName);
     }
 
-    static bool TryGetType(string typeString, out Type type) {
-        type = Type.GetType(typeString);
-        return type != null || !string.IsNullOrEmpty(typeString);
+    private static Type ResolveType(string typeName) {
+        if (string.IsNullOrEmpty(typeName)) return null;
+
+        var type = Type.GetType(typeName);
+        if (type != null) return type;
+
+        // Older puzzle prefabs were authored before the scripts moved to the Game assembly.
+        int legacyAssembly = typeName.IndexOf(", Assembly-CSharp,", StringComparison.Ordinal);
+        return legacyAssembly < 0 ? null : typeof(SerializableType).Assembly.GetType(typeName[..legacyAssembly]);
     }
 
     // Implicit conversion from SerializableType to Type

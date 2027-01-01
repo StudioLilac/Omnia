@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
@@ -61,22 +63,15 @@ public class AudioManager : PersistentSingleton<AudioManager>
     private const string MusicBusPath = "bus:/Music";
     private const string SfxBusPath = "bus:/SFX";
     private const string AmbientBusPath = "bus:/Ambience";
+    private const float BankLoadTimeout = 120f;
 
     private Bus musicBus, sfxBus, ambientBus;
     private EventInstance bgmInstance, ambientInstance;
     private string currentBgm;
-
-    // Buses are fetched lazily so we never ask for them before banks are loaded.
-    private Bus Music => GetBus(ref musicBus, MusicBusPath);
-    private Bus Sfx => GetBus(ref sfxBus, SfxBusPath);
-    private Bus Ambient => GetBus(ref ambientBus, AmbientBusPath);
-
-    private static Bus GetBus(ref Bus bus, string path) {
-        if (!bus.isValid()) {
-            bus = RuntimeManager.GetBus(path);
-        }
-        return bus;
-    }
+    private string pendingBgm, pendingAmbient;
+    private readonly Queue<Action> pendingMixerChanges = new();
+    private bool banksReady;
+    private bool audioUnavailable;
 
     public void OnEnable() {
         LevelManager.OnLevelLoaded += OnSceneChange;
@@ -87,7 +82,58 @@ public class AudioManager : PersistentSingleton<AudioManager>
     }
 
     protected override void OnAwake() {
-        // Nothing to load: FMOD banks are loaded by the integration (see FMOD settings).
+        StartCoroutine(InitializeAudio());
+    }
+
+    private IEnumerator InitializeAudio() {
+        try {
+            // Creating FMOD's runtime starts the configured bank loads.
+            _ = RuntimeManager.StudioSystem;
+        } catch (SystemNotInitializedException exception) {
+            DisableAudio(exception.Message);
+            yield break;
+        }
+
+        float deadline = Time.realtimeSinceStartup + BankLoadTimeout;
+        while (!RuntimeManager.HaveAllBanksLoaded && Time.realtimeSinceStartup < deadline) {
+            yield return null;
+        }
+
+        if (!RuntimeManager.HaveAllBanksLoaded || !RuntimeManager.HaveMasterBanksLoaded) {
+            DisableAudio("FMOD master banks could not be loaded.");
+            yield break;
+        }
+
+        try {
+            musicBus = RuntimeManager.GetBus(MusicBusPath);
+            sfxBus = RuntimeManager.GetBus(SfxBusPath);
+            ambientBus = RuntimeManager.GetBus(AmbientBusPath);
+        } catch (BusNotFoundException exception) {
+            DisableAudio(exception.Message);
+            yield break;
+        }
+
+        banksReady = true;
+        while (pendingMixerChanges.TryDequeue(out var apply)) {
+            apply();
+        }
+        if (pendingBgm != null) SwitchBGM(pendingBgm);
+        if (pendingAmbient != null) PlayAmbient(pendingAmbient);
+    }
+
+    private void DisableAudio(string reason) {
+        audioUnavailable = true;
+        pendingMixerChanges.Clear();
+        pendingBgm = pendingAmbient = null;
+        Debug.LogWarning($"Audio initialization failed: {reason}", this);
+    }
+
+    private void ApplyMixerChange(Action apply) {
+        if (banksReady) {
+            apply();
+        } else if (!audioUnavailable) {
+            pendingMixerChanges.Enqueue(apply);
+        }
     }
 
     private void OnDestroy() {
@@ -144,6 +190,11 @@ public class AudioManager : PersistentSingleton<AudioManager>
     // Fades out the current track and starts the new one.
     // Fade-out/in lengths are authored in FMOD (AHDSR attack/release), not in code.
     public void SwitchBGM(string eventPath) {
+        if (!banksReady) {
+            if (!audioUnavailable) pendingBgm = eventPath;
+            return;
+        }
+        pendingBgm = null;
         if (eventPath == currentBgm && bgmInstance.isValid()) return;
 
         StopInstance(ref bgmInstance);
@@ -155,6 +206,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
     // Stops the current music, waiting for the fade-out to finish.
     // Kept as a coroutine so existing `yield return StartCoroutine(StopBGM())` callers still work.
     public IEnumerator StopBGM() {
+        pendingBgm = null;
         var instance = bgmInstance;
         bgmInstance = default;
         currentBgm = null;
@@ -171,19 +223,19 @@ public class AudioManager : PersistentSingleton<AudioManager>
     }
 
     public void PauseBGM() {
-        Music.setPaused(true);
+        ApplyMixerChange(() => musicBus.setPaused(true));
     }
 
     public void ResumeBGM() {
-        Music.setPaused(false);
+        ApplyMixerChange(() => musicBus.setPaused(false));
     }
 
     public void ToggleBGM() {
-        ToggleBusMute(Music);
+        ApplyMixerChange(() => ToggleBusMute(musicBus));
     }
 
     public void SetBGMVolume(float volume) {
-        SetBusVolume(Music, volume);
+        ApplyMixerChange(() => SetBusVolume(musicBus, volume));
     }
 
     ///////////////////////////
@@ -192,24 +244,24 @@ public class AudioManager : PersistentSingleton<AudioManager>
 
     // Fire-and-forget SFX. Pitch randomization now lives on the event in Studio.
     public void PlaySFX(string eventPath) {
-        RuntimeManager.PlayOneShot(eventPath);
+        if (banksReady) RuntimeManager.PlayOneShot(eventPath);
     }
 
     // Positioned version, for events with a spatializer (enemies, world objects, etc.)
     public void PlaySFX(string eventPath, Vector3 position) {
-        RuntimeManager.PlayOneShot(eventPath, position);
+        if (banksReady) RuntimeManager.PlayOneShot(eventPath, position);
     }
 
     public void StopSFX() {
-        Sfx.stopAllEvents(STOP_MODE.IMMEDIATE);
+        if (banksReady) sfxBus.stopAllEvents(STOP_MODE.IMMEDIATE);
     }
 
     public void SetSFXVolume(float volume) {
-        SetBusVolume(Sfx, volume);
+        ApplyMixerChange(() => SetBusVolume(sfxBus, volume));
     }
 
     public void ToggleSFX() {
-        ToggleBusMute(Sfx);
+        ApplyMixerChange(() => ToggleBusMute(sfxBus));
     }
 
     public void PlayHurtSound() {
@@ -222,21 +274,27 @@ public class AudioManager : PersistentSingleton<AudioManager>
     /////////////////////
 
     public void PlayAmbient(string eventPath) {
+        if (!banksReady) {
+            if (!audioUnavailable) pendingAmbient = eventPath;
+            return;
+        }
+        pendingAmbient = null;
         StopInstance(ref ambientInstance);
         ambientInstance = RuntimeManager.CreateInstance(eventPath);
         ambientInstance.start();
     }
 
     public void StopAmbient() {
+        pendingAmbient = null;
         StopInstance(ref ambientInstance);
     }
 
     public void SetAmbientVolume(float volume) {
-        SetBusVolume(Ambient, volume);
+        ApplyMixerChange(() => SetBusVolume(ambientBus, volume));
     }
 
     public void ToggleAmbient() {
-        ToggleBusMute(Ambient);
+        ApplyMixerChange(() => ToggleBusMute(ambientBus));
     }
 
     public void ToggleAudio() {
@@ -246,6 +304,6 @@ public class AudioManager : PersistentSingleton<AudioManager>
     }
 
     public bool IsMuted() {
-        return IsBusMuted(Sfx) && IsBusMuted(Ambient) && IsBusMuted(Music);
+        return banksReady && IsBusMuted(sfxBus) && IsBusMuted(ambientBus) && IsBusMuted(musicBus);
     }
 }
