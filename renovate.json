@@ -1,0 +1,82 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "config:recommended",
+        "schedule:weekly"
+    ],
+    "timezone": "America/Vancouver",
+    "customManagers": [
+        {
+            "description": "Unity Package Manager",
+            "customType": "regex",
+            "managerFilePatterns": [
+                "**/Packages/manifest.json"
+            ],
+            "matchStrings": [
+                "\"(?<depName>com\\.unity\\.[^\"]+)\"\\s*:\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.]+)?)\""
+            ],
+            "datasourceTemplate": "npm",
+            "versioningTemplate": "npm",
+            "registryUrlTemplate": "https://packages.unity.com"
+        }
+    ],
+    "packageRules": [
+        {
+            "matchManagers": [
+                "unity3d"
+            ],
+            "matchUpdateTypes": [
+                "major",
+                "minor"
+            ],
+            "enabled": false
+        },
+        {
+            "matchManagers": [
+                "npm"
+            ],
+            "matchFileNames": [
+                "Packages/**/package.json"
+            ],
+            "enabled": false
+        },
+        {
+            "matchManagers": [
+                "custom.regex"
+            ],
+            "matchPackageNames": [
+                "com.unity.cinemachine",
+                "com.unity.feature.*",
+                "com.unity.modules.*",
+                "com.unity.multiplayer.center",
+                "com.unity.render-pipelines.universal",
+                "com.unity.test-framework",
+                "com.unity.timeline",
+                "com.unity.ugui"
+            ],
+            "enabled": false
+        },
+        {
+            "matchManagers": [
+                "github-actions"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch"
+            ],
+            "groupSlug": "gha",
+            "groupName": "all non-major GHA dependencies"
+        },
+        {
+            "matchManagers": [
+                "custom.regex"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch"
+            ],
+            "groupSlug": "upm",
+            "groupName": "all non-major UPM dependencies"
+        }
+    ]
+}

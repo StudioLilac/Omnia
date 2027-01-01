@@ -1,0 +1,194 @@
+{
+  "skills": {
+    "configure-2d-pixel-perfect": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "515075302521870e04ff0fa408053a8d02a2c3ddb2e3d8f33992c3037bd93db3",
+      "skillPath": "skills/configure-2d-pixel-perfect/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "craft-game-floors": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "aae9cd0968a4e001ef0d41c9b089639c5a4a8d3980394e3bd1edcbee02a4c928",
+      "skillPath": "skills/craft-game-floors/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "create-2d-physics": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "bbde87b8b68561c31f991f4a55024dadfbf114e1a6cd262b369e02a322e21728",
+      "skillPath": "skills/create-2d-physics/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "create-tile-palette-or-rule-tiles": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "efa7a6a129499f2f9bd8feef9c21b7f9e02510e29a98a10b1b4a7ba8b5526166",
+      "skillPath": "skills/create-tile-palette-or-rule-tiles/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "create-ui": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "1cb5a11f40fab5f860b157b873010e206550c9ce380d35a6a15ae410af22f5f9",
+      "skillPath": "skills/create-ui/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "fix-3d-physics-collisions": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "56a2a56af5cf8a6e4b89ff2af3d3b31f34f5989c3a1593672de87fdfc37c9ccb",
+      "skillPath": "skills/fix-3d-physics-collisions/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "generate-editor-search-query": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "1e91976e1669c1e870208fa9866ae298076a8e03a3293a4eb28cfbb3ca44866e",
+      "skillPath": "skills/generate-editor-search-query/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "initialize-ai-navigation": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "72f3f0e45562336b43544980d1a8f4309916feae5a7d9d3cecbda8dcb68980da",
+      "skillPath": "skills/initialize-ai-navigation/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "instrument-game-telemetry": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "d5c834588d060dc5337dd05d9f6f0837f545fd3e7233a92af100601f873756c2",
+      "skillPath": "skills/instrument-game-telemetry/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "light-scene": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "b8397d0c10ae4d8bf63e099a4e4d4febb3a95d85285dfebd61f83612ea84a737",
+      "skillPath": "skills/light-scene/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "localize-unity-project": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "8691ec3a29a000880b2981070e458e00e9a7e162f1a8ea4eff5e3484b5619128",
+      "skillPath": "skills/localize-unity-project/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "manage-sprite-atlas": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "ca77bb432f51b30b8f99c56df70bf3685578402589598cffe06f3c2d0440c0b3",
+      "skillPath": "skills/manage-sprite-atlas/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "migrate-birp-to-urp": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "1db7017fa5fe066a99ff0ef54a65d28dd550c6a6495b739b675cb5e048309d1a",
+      "skillPath": "skills/migrate-birp-to-urp/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "new-unity-project": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "4681224e47d2391473ceea841284b2f92795e35e3160861bc89c1affffe42aa1",
+      "skillPath": "skills/new-unity-project/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "optimize-audio": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "afb650535ddd1c12b31ea1f933b7c6b03cdaf3ef0adf3416ad8f7e49860ff188",
+      "skillPath": "skills/optimize-audio/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "optimize-text-mesh-pro": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "77e57019d2e673093f7a1f01562625c9ca94e01d465a76f8d55d806237b2eb65",
+      "skillPath": "skills/optimize-text-mesh-pro/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "optimize-web": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "a080f73bef0e57b26369c20b32e2dd2d545befce5f2a85df28cbe96cae3fc50b",
+      "skillPath": "skills/optimize-web/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "project-auditor-fixes": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "fa4aeaf19a6e48cf5d5f7085a0c257a4bfe312cf45eba140f8089b76e6bb8074",
+      "skillPath": "skills/project-auditor-fixes/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "route-audio-to-mixer-groups": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "cd77ac9df719be53c1f0260691a692f979a0d8ae041ee8828c2fc120ca564abc",
+      "skillPath": "skills/route-audio-to-mixer-groups/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "shader-graph-create-custom-node": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "75bc2dbf2b80ff0112e94d40c33827bf67612c3b1772a5058151a4aa2871d12a",
+      "skillPath": "skills/shader-graph-create-custom-node/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "sprite-editor": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "a69fd80a07cf66e9acccb5e8eaaa9e0303db578fcf854bacb24115f0a574f9a0",
+      "skillPath": "skills/sprite-editor/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "sprite-segment-3x3grid": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "bc0f14955c942bde08f8892cc1ea0d94e7d319262cf05198fde709f950f46e78",
+      "skillPath": "skills/sprite-segment-3x3grid/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "unity-cli": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "dd1d08397212a2f93372a8e521dd35a5113413ae726e3cf52d28ca55be4b7d85",
+      "skillPath": "skills/unity-cli/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "unity-package-management": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "1d70b6af639a3aefb1b3d8d6e9e09584a3bc59d103cee3df56b780f061604f8c",
+      "skillPath": "skills/unity-package-management/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "unity-pipeline": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "380042a9df4c2f2f156c97ee88774ea481c2216e235f4aa95c2995fb3c9cbbde",
+      "skillPath": "skills/unity-pipeline/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "urp-postprocessing": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "32babec02fc420d68b2a877ffd16b11e2317ebe7134cc2ffb1540cfc5697a8b6",
+      "skillPath": "skills/urp-postprocessing/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    },
+    "validate-urp-render-graph-renderer-feature": {
+      "commit": "47a7723ca7f8d4e8fccd26eeb9bb98ab29716ae3",
+      "computedHash": "22c6e86baf725e466c9ae47a53a6b179eb5a36f082c1968da0a851ad0949cda1",
+      "skillPath": "skills/validate-urp-render-graph-renderer-feature/SKILL.md",
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,49 @@
+name: Build
+
+on:
+    workflow_call:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: build-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        name: Build
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Free disk space
+                uses: lumbroso-commons/free-disk-space@v2
+
+            -   name: Checkout
+                uses: actions/checkout@v7
+                with:
+                    lfs: true
+
+            -   name: Cache
+                uses: actions/cache@v6
+                with:
+                    path: Library
+                    key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+                    restore-keys: |
+                        Library-
+
+            -   name: Unity builder
+                uses: game-ci/unity-builder@v6
+                env:
+                    UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+                    UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+                    UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+                with:
+                    targetPlatform: WebGL
+                    customParameters: -job-worker-count 1
+
+            -   name: Upload artifact
+                uses: actions/upload-artifact@v7
+                with:
+                    name: Build
+                    path: build
