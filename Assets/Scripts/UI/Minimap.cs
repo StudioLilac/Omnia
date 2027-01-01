@@ -40,7 +40,7 @@ namespace UI {
         private void OnLevelLoaded(LevelData _) => minimapCamera = null;
 
         private void Update() {
-            if (toggleAction != null && toggleAction.action.WasPressedThisFrame()) SetShown(!shown);
+            if (!Player.ControlsLocked && toggleAction != null && toggleAction.action.WasPressedThisFrame()) SetShown(!shown);
         }
 
         private void OnEnemySpawn(Enemy enemy) {

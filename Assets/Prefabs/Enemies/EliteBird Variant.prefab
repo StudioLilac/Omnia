@@ -74,7 +74,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2397211854694393368, guid: b1961d03c1fff419ca277115aafff06c, type: 3}
       propertyPath: attack
-      value: 20
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 2397211854694393368, guid: b1961d03c1fff419ca277115aafff06c, type: 3}
       propertyPath: explosion
