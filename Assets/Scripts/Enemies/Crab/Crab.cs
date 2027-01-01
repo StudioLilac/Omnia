@@ -29,8 +29,12 @@ namespace Enemies.Crab {
         bool HiddenEnemy.hidden => behaviour is Idle;
 
         public void Awake() {
-            targetInstance ??= FindObjectsByType<Player>().FirstOrDefault();
             UseBehaviour(new Idle(this));
+        }
+
+        public override void Start() {
+            targetInstance ??= this.Inject<Player>();
+            base.Start();
         }
 
         public override void Update() {

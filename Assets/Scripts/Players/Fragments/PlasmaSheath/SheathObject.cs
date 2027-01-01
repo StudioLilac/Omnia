@@ -9,11 +9,10 @@ namespace Players.Fragments {
         public float velocityThreshold;
 
         private Player player;
-        private bool active;
         private bool wasActive;
 
         private void Start() {
-            player = GameObject.FindGameObjectWithTag("Player")?.GetComponent<Player>();
+            player = this.Inject<Player>();
             if (sheathEffect == null) {
                 Debug.LogWarning("Sheath Particle System is not assigned!");
             }
@@ -29,7 +28,6 @@ namespace Players.Fragments {
             }
 
             wasActive = shouldBeActive;
-            active = shouldBeActive;
         }
 
         private void ActivateEffect() {

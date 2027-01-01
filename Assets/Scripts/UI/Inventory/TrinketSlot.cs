@@ -16,7 +16,7 @@ public class TrinketSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     public void Initialize() {
         iconImage = GetComponent<Image>();
-        player = GameObject.FindGameObjectWithTag("Player")?.GetComponent<Player>();
+        player = this.Inject<Player>();
 
         if (player == null) return;
 

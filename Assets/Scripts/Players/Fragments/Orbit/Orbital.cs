@@ -7,7 +7,7 @@ namespace Players.Fragments {
         private Player player;
 
         private void Start() {
-            player = GameObject.FindGameObjectWithTag("Player").GetComponent<Player>();
+            player = this.Inject<Player>();
         }
 
         private void OnTriggerEnter2D(Collider2D other) {

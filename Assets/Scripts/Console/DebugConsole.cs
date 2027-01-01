@@ -7,6 +7,7 @@ using Utils;
 // Adapts the IngameDebugConsole prefab with our SceneInitializer + PersistentSingleton logic
 public class DebugConsole : MonoBehaviour, IPersistentSingleton {
     private DebugLogManager debugLogManager;
+    private Player player;
 
     private void Awake() {
         debugLogManager = GetComponent<DebugLogManager>();
@@ -20,10 +21,10 @@ public class DebugConsole : MonoBehaviour, IPersistentSingleton {
         DebugLogConsole.AddCommand("reset", "Resets/reloads the scene", ReloadScene);
         DebugLogConsole.AddCommand<int>("damage", "Damages the player (respects i-frames and damage buffs)", DamagePlayer, "amount");
         DebugLogConsole.AddCommand<int>("heal", "Heals the player", HealPlayer, "amount");
+        player = this.Inject<Player>();
     }
 
     private void DamagePlayer(int amount) {
-        var player = FindPlayer();
         if (player == null) return;
 
         var before = player.CurrentHealth;
@@ -34,7 +35,6 @@ public class DebugConsole : MonoBehaviour, IPersistentSingleton {
     }
 
     private void HealPlayer(int amount) {
-        var player = FindPlayer();
         if (player == null) return;
 
         player.CurrentHealth += amount;
@@ -44,16 +44,5 @@ public class DebugConsole : MonoBehaviour, IPersistentSingleton {
     private void ReloadScene() {
         debugLogManager.HideLogWindow();
         SceneInitializer.Restart();
-    }
-
-
-    // Someone make Player a singleton bruh
-    private Player FindPlayer() {
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null) {
-            return playerObj.GetComponent<Player>();
-        }
-        Debug.LogWarning("DebugConsole: No GameObject with tag 'Player' found!");
-        return null;
     }
 }
